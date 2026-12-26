@@ -1,10 +1,10 @@
 /* Elemental Duel service worker — app shell + runtime image cache.
-   Bump CACHE to force a refresh of the precached shell. */
-const CACHE = "ed-v2";
-const SHELL = ["/", "/index.html", "/manifest.webmanifest",
+   Every deploy gets its own cache name, so nothing has to be bumped by hand. */
+const CACHE = "ed-__BUILD__"; // the server fills this in
+const SHELL = ["/", "/index.html", "/rules.js", "/manifest.webmanifest",
   "/img/app-icon-192.png", "/img/app-icon-512.png"];
 // live/dynamic endpoints that must always hit the network (never served stale)
-const NO_CACHE = ["/config", "/leaderboard", "/manifest", "/auth", "/cosmetic", "/shop", "/admin"];
+const NO_CACHE = ["/config", "/leaderboard", "/manifest", "/stats", "/auth", "/cosmetic", "/shop", "/admin"];
 
 self.addEventListener("install", (e) => {
   // precache the shell, but DON'T auto-activate — wait until the page's "Refresh" tells us to,
@@ -28,6 +28,10 @@ self.addEventListener("fetch", (e) => {
     e.respondWith(
       fetch(req).then((r) => { const cp = r.clone(); caches.open(CACHE).then((c) => c.put("/index.html", cp)); return r; })
         .catch(() => caches.match("/index.html").then((r) => r || caches.match("/"))));
+    return;
+  }
+  if (url.pathname === "/rules.js") {                        // must match the page it came with → same policy as pages
+    e.respondWith(fetch(req).then((r) => { const cp = r.clone(); caches.open(CACHE).then((c) => c.put(req, cp)); return r; }).catch(() => caches.match(req)));
     return;
   }
   // static assets (images, css, js): stale-while-revalidate — instant from cache, refreshed in the background

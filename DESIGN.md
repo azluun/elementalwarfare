@@ -1,97 +1,67 @@
-# Elemental Duel — Card System Design
+# Elemental Duel: rules
 
-The living source of truth for the elemental card system. Balance numbers here are
-starting points; tune them in `server.js` (authoritative) and mirror in `public/index.html`.
+`public/rules.js` is the only place card data lives. The server and the browser both load it, and card text is
+generated from its numbers. `engine.js` holds the match rules. `npm test` checks both; `npm run balance` plays
+thousands of bot duels and prints win rates. Run both after changing a number.
 
-## The Four Elements
+## The Law of Elements
+Two the same = **Defense** · two different = **Attack** · three the same = **Landscape** · a pair plus another =
+**Spell** · three different = **Trap**.
 
-🔥 Fire · 💧 Water · 🌍 Earth · 💨 Air — every card is built from these.
+## A round
+Both players plan in secret, then everything resolves together: defenses are set, landscapes, spells, attacks, traps.
 
-## THE LAW OF ELEMENTS
+- 40 HP each. Base mana 2, 2, 3, 3, 4, 4… Every combine costs 1. Playing a card costs 1, or 2 for a heavy attack.
+- 1 unspent mana carries over, but only into an even round.
+- A defense blocks any attack sharing its element, is used up, and gives its owner 1 mana next round.
+- At most 3 defenses and 2 traps set at once, and one new trap per round. The opponent sees how many, never which.
+- A rite makes the next attack of its element stronger and unblockable: the answer to a wall of defenses.
+- One landscape at a time, shared. If both players play different ones in the same round, they cancel.
+- Both fall in the same round: whoever took less overkill wins. Dead even is a draw.
+- From round 13 both players lose 1 HP a round, then 2, then 3, so no match can stall.
+- Leaving a live match is a loss. A dropped connection has 25 seconds to come back.
 
-A card's **type** is decided by the *shape* of its recipe — how many base elements it's
-made of and whether they match:
-
-| Recipe shape | Type | Colour | Why |
+## Cards
+### Attacks
+| card | recipe | mana | effect |
 |---|---|---|---|
-| **X + X** (matching pair) | **Defense** | 🔵 blue | reinforce one element = a shield |
-| **X + Y** (mixed pair) | **Attack** | 🔴 red | clashing elements = aggression |
-| **X + X + X** (pure triple) | **Landscape** | 🟣 purple | flood the field with one element = terrain |
-| **X + X + Y** (pair + catalyst) | **Spell** | 🟡 yellow | a dominant element focused by a third = a rite |
-| **X + Y + Z** (all different) | **Trap** | 🟢 green | three warring elements are unstable — you *rig* them |
+| Scald | Fire + Water | 2 | 6 damage. Blocked by Fire or Water defense |
+| Storm | Water + Air | 2 | 6 damage. Blocked by Water or Air defense |
+| Sandstorm | Earth + Air | 2 | 6 damage. Blocked by Earth or Air defense |
+| Mudslide | Water + Earth | 3 | 10 damage. Heavy. Blocked by Water or Earth defense |
+| Wildfire | Fire + Air | 3 | 10 damage. Heavy. Blocked by Fire or Air defense |
+| Meteor | Fire + Earth | 3 | 10 damage. Heavy. Blocked by Fire or Earth defense |
 
-Crafting is **pairwise + tiered**: 3-element cards are made by combining a tier-1 card with
-a third ingredient (e.g. `Ward (💧💧) + 🌍 → Renewal`, `Meteor (🔥🌍) + 💨 → Backdraft`).
-
-## Blocking
-
-**A Defense blocks any Attack that shares its element.** Attacks are dual-element, so each
-can be stopped by *either* of two defenses. The shield is consumed on the block, and the
-defender gains a one-shot mana burst (see Mana). No 1:1 counter memorization.
-
-## Mana
-
-- **Baseline**: grows slowly each round (2,2,3,3,4,4…) — the tempo floor.
-- **Defensive ramp**: a Defense that actually **blocks** grants the defender a one-shot
-  mana burst (+2). It does **not** compound — you get a spike when you defend well, then it's
-  gone. This is the *only* ramp; it's tied to being attacked, so it self-corrects.
-- **No proactive mana generators.** (hearth/dew are retired.)
-- Spells and attacks spend mana. Spells never grant it.
-- **Siphon** (a spell) can burn the opponent's banked mana — the anti-ramp answer.
-
-## The Cards (starting numbers)
-
-### Attacks — 6 mixed pairs (dual-element)
-| card | recipe | elements | dmg | cost |
-|---|---|---|---|---|
-| Scald | 🔥+💧 | fire/water | 6 | 2 |
-| Storm | 💧+💨 | water/air | 6 | 2 |
-| Sandstorm | 🌍+💨 | earth/air | 6 | 2 |
-| Mudslide | 💧+🌍 | water/earth | 7 | 3 |
-| Wildfire | 🔥+💨 | fire/air | 7 | 3 |
-| Meteor | 🔥+🌍 | fire/earth | 9 | 3 |
-
-### Defenses — 4 matching pairs (block + mana burst on block, no heal)
-| card | recipe | element | cost |
+### Defenses
+| card | recipe | mana | effect |
 |---|---|---|---|
-| Firewall | 🔥+🔥 | fire | 2 |
-| Ward | 💧+💧 | water | 2 |
-| Bulwark | 🌍+🌍 | earth | 2 |
-| Gale Barrier | 💨+💨 | air | 2 |
+| Firewall | Fire + Fire | 2 | Stays set until it blocks a Fire attack, then gives you 1 mana |
+| Ward | Water + Water | 2 | Stays set until it blocks a Water attack, then gives you 1 mana |
+| Bulwark | Earth + Earth | 2 | Stays set until it blocks a Earth attack, then gives you 1 mana |
+| Gale Barrier | Air + Air | 2 | Stays set until it blocks a Air attack, then gives you 1 mana |
 
-### Landscapes — 4 pure triples (one shared slot, +1 to all damage of its element)
-| card | recipe | element | cost |
+### Spells
+| card | recipe | mana | effect |
 |---|---|---|---|
-| Volcano | Firewall+🔥 | fire | 3 |
-| Ocean | Ward+💧 | water | 3 |
-| Highlands | Bulwark+🌍 | earth | 3 |
-| Tempest | Gale Barrier+💨 | air | 3 |
+| Renewal | Ward + Earth | 3 | Heal 8 HP |
+| Ember Rite | Firewall + Air | 3 | Your next Fire attack deals +4 and can't be blocked |
+| Tide Charm | Ward + Air | 3 | Your next Water attack deals +4 and can't be blocked |
+| Stone Rite | Bulwark + Fire | 3 | Your next Earth attack deals +4 and can't be blocked |
+| Wind Rite | Gale Barrier + Fire | 3 | Your next Air attack deals +4 and can't be blocked |
+| Siphon | Firewall + Water | 3 | Deal 3. Enemy has 2 less mana next round |
 
-### Spells — flavored triples (resolve instantly, don't persist)
-| card | recipe | effect | cost |
+### Landscapes
+| card | recipe | mana | effect |
 |---|---|---|---|
-| Renewal | Ward+🌍 | heal 6 | 3 |
-| Ember Rite | Firewall+💨 | your next Fire attack +2 | 2 |
-| Tide Charm | Ward+💨 | your next Water attack +2 | 2 |
-| Stone Rite | Bulwark+🔥 | your next Earth attack +2 | 2 |
-| Wind Rite | Gale Barrier+🔥 | your next Air attack +2 | 2 |
-| Siphon | Firewall+💧 | burn 2 of enemy's banked mana | 3 |
+| Volcano | Firewall + Fire | 3 | Deal 6. Then all Fire attacks deal +2, for both players |
+| Ocean | Ward + Water | 3 | Deal 6. Then all Water attacks deal +2, for both players |
+| Highlands | Bulwark + Earth | 3 | Deal 6. Then all Earth attacks deal +2, for both players |
+| Tempest | Gale Barrier + Air | 3 | Deal 6. Then all Air attacks deal +2, for both players |
 
-### Traps — 4 rainbow triples (conditional; spring only when their condition is met)
-| card | recipe | condition → effect | cost |
+### Traps
+| card | recipe | mana | effect |
 |---|---|---|---|
-| Riptide | Mudslide+💨 | opp plays an expensive (cost-3) attack → 5 back | 3 |
-| Backdraft | Meteor+💨 | opp heals this round → 6 back | 3 |
-| Tempest Snare | Scald+💨 | your HP < 12 → 6 back | 3 |
-| Quicksand | Scald+🌍 | opp banked ≥3 mana → 3 back + burn 2 mana | 3 |
-
-## Damage math
-
-`damage = base + (landscape matches either element? +1) + (empower buff for either element)`
-
-Only one landscape can be active (shared slot), so a dual-element attack gets at most +1
-from terrain. Empower buffs ("next X attack +2") are one-shot and consumed by a matching attack.
-
-## Buff scope
-
-For now, **damage only** — landscapes and rites affect attack damage, not healing or defense.
+| Riptide | Mudslide + Air | 3 | 8 damage. Springs when enemy plays a heavy attack |
+| Backdraft | Meteor + Air | 3 | 9 damage. Springs when enemy heals |
+| Tempest Snare | Scald + Air | 3 | 9 damage. Springs when you are below 15 HP |
+| Quicksand | Scald + Earth | 3 | 6 damage and −1 mana. Springs when enemy leaves mana unspent |

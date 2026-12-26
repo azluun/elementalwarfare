@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Elemental Duel">
 <style>
   :root{
-    --bg:#0f1310; --panel:#182019; --panel2:#20291f; --line:#2c3828;
+    --bg:#0f1310; --panel:#182019; --panel2:#20291f; --line:#2c3828; --edge:#34422f;
     --ink:#e9ecdf; --soft:#9aa389; --accent:#54b483; --amber:#e0a24b;
     --you:#54b483; --foe:#e2564f; --shield:#4fb3c0; --new:#f0708a; --cardbg:#20291f; --trap:#5bbf6a; --spell:#e8c34a; --land:#a67cd6;
     --dsp:"Fraunces",Georgia,serif; --body:"Spline Sans","Segoe UI",system-ui,sans-serif;
@@ -30,16 +30,16 @@
   #boot.gone{opacity:0;pointer-events:none}
   .boot-inner{display:flex;flex-direction:column;align-items:center;gap:16px;width:min(320px,72vw)}
   .boot-title{font-family:var(--dsp);font-size:30px;margin:0;color:var(--ink)} .boot-title .z{color:var(--foe)}
-  .boot-bar{width:100%;height:12px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);overflow:hidden}
-  #bootfill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--accent),var(--shield));transition:width .18s ease}
+  .boot-bar{width:100%;height:18px;background:#0a0d0a;border:2px solid var(--edge);overflow:hidden}
+  #bootfill{height:100%;width:0;background:var(--accent);box-shadow:inset 0 3px 0 rgba(255,255,255,.3),inset 0 -3px 0 rgba(0,0,0,.25);transition:width .18s ease}
   .boot-pct{font-size:12px;color:var(--soft);letter-spacing:.05em}
   /* "new version — Refresh" toast */
   .updtoast{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:9500;display:flex;align-items:center;
-    padding:9px 12px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);color:var(--ink);
+    padding:9px 12px;color:var(--ink);
     font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:riseIn .35s ease-out}
   /* live "online" badge, bottom-left (so testers can tell if anyone's around before queueing) */
   .onlinebadge{position:fixed;left:12px;bottom:12px;z-index:8000;display:flex;align-items:center;gap:7px;
-    padding:6px 11px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);color:var(--soft);
+    padding:6px 11px 8px;color:var(--soft);
     font-size:12px;box-shadow:0 6px 18px rgba(0,0,0,.4)}
   .onlinebadge .dot{width:8px;height:8px;border-radius:50%;background:var(--soft);flex:none}
   .onlinebadge .dot.live{background:var(--you);animation:pulseDot 1.9s infinite}
@@ -61,444 +61,234 @@
     border-radius:10px;padding:9px 11px;font-size:14px;width:100%}
   label{font-size:12px;color:var(--soft);display:block;margin:0 0 4px;text-transform:uppercase;letter-spacing:.06em}
 
-  /* ---- lobby ---- */
-  .lobby{max-width:380px;margin:auto;display:flex;flex-direction:column;gap:14px;width:100%}
-  .lobby .row{display:flex;gap:8px}
-  .lobby .row button{flex:1}
-  .invite{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13px}
-  .invite code{display:block;background:var(--bg);border:1px solid var(--line);border-radius:8px;
-    padding:8px;margin-top:6px;word-break:break-all;color:var(--accent);font-size:12px}
-  .status{color:var(--amber);font-size:13px;text-align:center;min-height:18px}
+  /* One surface for everything: hard corners, a light top edge and a heavy bottom edge — the same light as the pixel buttons. */
+  .craft,.turnbar,.hpbadge,.invite,.sheetbox,.over .box,.nmbox,.setprof,.lawbox,.tnode,.base,#profilechip,.onlinebadge,.updtoast,.sheet button:not(.px),#undo{
+    border-radius:3px;border:2px solid var(--edge);background:var(--panel);
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.055),inset 0 -3px 0 rgba(0,0,0,.26)}
+  input{border-radius:3px;border:2px solid var(--edge);box-shadow:inset 0 3px 0 rgba(0,0,0,.3)}
+  input:focus-visible{outline:2px solid var(--accent);outline-offset:0}
+  .sheet button:not(.px),#undo{background:var(--panel2)}
+  .sheet button:not(.px):hover:not(:disabled),#undo:hover{background:var(--line)}
+  img.elglyph,img.manaicon,img.avicon,img.tierbadge,img.uiart{image-rendering:pixelated;object-fit:contain;display:inline-block}
+  .elglyph{width:1.05em;height:1.05em;vertical-align:-0.18em} .manaicon{width:1.15em;height:1.15em;vertical-align:-0.22em}
+  .avicon{width:1.3em;height:1.3em;vertical-align:-0.28em} .tierbadge,.uiart{width:1.15em;height:1.15em;vertical-align:-0.2em}
+
+  /* ---- title screen ---- */
+  .lobby{max-width:380px;margin:auto;display:flex;flex-direction:column;gap:14px;width:100%;padding-bottom:44px}
+  .hero{position:relative;width:216px;height:178px;margin:0 auto 4px}
+  .hero::before{content:"";position:absolute;inset:14px 32px;background:radial-gradient(closest-side,rgba(84,180,131,.2),transparent)}
+  .hero img{position:absolute;image-rendering:pixelated}
+  .hero .h-sw{width:92px;height:92px;left:62px;top:43px}
+  .hero .h-e{width:54px;height:54px;animation:bob 3.2s ease-in-out infinite}
+  .hero .fire{left:81px;top:0} .hero .water{right:0;top:62px;animation-delay:-.8s} .hero .earth{left:81px;bottom:0;animation-delay:-1.6s} .hero .air{left:0;top:62px;animation-delay:-2.4s}
+  @keyframes bob{50%{transform:translateY(-5px)}}
+  .friend{margin-top:4px} .lobby .row{display:flex;gap:8px;align-items:stretch} .lobby .row input{flex:1;min-width:0}
+  .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .tile{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px} .tile .ti{font-size:26px;line-height:1}
+  .invite{padding:12px;font-size:13px}
+  .invite code{display:block;background:var(--bg);border:2px solid var(--edge);border-radius:3px;padding:8px;margin-top:6px;word-break:break-all;color:var(--accent);font-size:12px}
+  .status{color:var(--amber);font-size:13px;text-align:center} .status:empty{display:none}
 
   /* ---- arena ---- */
-  .arena{display:none;flex-direction:column;gap:12px;flex:1}
-  .fighter{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
-  .fighter .top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:600}
-  .foe .name{color:var(--foe)} .me .name{color:var(--you)}
-  .hpwrap{height:14px;background:var(--bg);border-radius:8px;overflow:hidden;margin-top:6px;border:1px solid var(--line)}
-  .hp{height:100%;transition:width .3s}
-  .foe .hp{background:var(--foe)} .me .hp{background:var(--you)}
-  .shields{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px;min-height:26px}
-  .chip{background:var(--bg);border:1px solid var(--shield);border-radius:8px;padding:3px 8px;font-size:12px;color:var(--shield)}
-  .foecount{font-size:12px;color:var(--soft)}
-  .lockwarn{color:var(--foe);font-size:12px;margin-top:4px;min-height:15px}
-
-  /* ---- the board: one big Yu-Gi-Oh-style playfield with corner HP badges ---- */
-  .board{position:relative;border:1px solid var(--line);border-radius:16px;padding:46px 10px 48px;
-    display:flex;flex-direction:column;gap:8px;min-height:300px;overflow:hidden;
-    transition:outline .12s;background:
-      radial-gradient(120% 78% at 50% 0%,rgba(226,86,79,.07),transparent 60%),
-      radial-gradient(120% 78% at 50% 100%,rgba(84,180,131,.09),transparent 60%),var(--panel)}
-  .board.droptarget{outline:2px dashed var(--accent);outline-offset:-3px}
+  .arena{display:none;flex-direction:column;gap:10px;flex:1}
+  .board{position:relative;isolation:isolate;overflow:hidden;border:2px solid var(--edge);border-radius:3px;padding:12px;
+    display:flex;flex-direction:column;gap:8px;transition:padding .35s ease;--tone:84,180,131;
+    background:
+      linear-gradient(rgba(226,86,79,.09),transparent 42%),linear-gradient(0deg,rgba(84,180,131,.1),transparent 42%),
+      repeating-conic-gradient(rgba(255,255,255,.016) 0 25%,transparent 0 50%) 0 0/16px 16px,var(--panel)}
+  .board.droptarget .zone.me{outline:2px dashed var(--accent);outline-offset:3px;background:rgba(84,180,131,.09)}
   .board.hitshake{animation:shake .32s}
-  /* ===== Landscape terrain: theme the whole board when a landscape is in play ===== */
-  .board{transition:outline .12s,border-color .5s,box-shadow .5s,background .5s;isolation:isolate} /* own stacking context so the terrain frame can sit behind the content */
-  /* immediate colour theme (works with no art): tinted border, glow, and ambient wash per element */
-  .board[data-terrain]{border-width:2px;border-style:solid}
-  .board[data-terrain="fire"]{border-color:#e2564f;box-shadow:0 0 26px -6px rgba(226,86,79,.55),inset 0 0 90px -40px rgba(226,86,79,.7);
-    background:radial-gradient(120% 82% at 50% 0%,rgba(226,86,79,.16),transparent 60%),radial-gradient(120% 78% at 50% 100%,rgba(226,86,79,.10),transparent 62%),var(--panel)}
-  .board[data-terrain="water"]{border-color:#4fb3c0;box-shadow:0 0 26px -6px rgba(79,179,192,.55),inset 0 0 90px -40px rgba(79,179,192,.7);
-    background:radial-gradient(120% 82% at 50% 0%,rgba(79,179,192,.16),transparent 60%),radial-gradient(120% 78% at 50% 100%,rgba(79,179,192,.10),transparent 62%),var(--panel)}
-  .board[data-terrain="earth"]{border-color:#cf9b52;box-shadow:0 0 26px -6px rgba(207,155,82,.5),inset 0 0 90px -40px rgba(207,155,82,.65);
-    background:radial-gradient(120% 82% at 50% 0%,rgba(207,155,82,.15),transparent 60%),radial-gradient(120% 78% at 50% 100%,rgba(207,155,82,.10),transparent 62%),var(--panel)}
-  .board[data-terrain="air"]{border-color:#9fb9c9;box-shadow:0 0 26px -6px rgba(159,185,201,.5),inset 0 0 90px -40px rgba(159,185,201,.6);
-    background:radial-gradient(120% 82% at 50% 0%,rgba(159,185,201,.14),transparent 60%),radial-gradient(120% 78% at 50% 100%,rgba(159,185,201,.09),transparent 62%),var(--panel)}
-  /* drop-in ORNATE FRAME art per element — add public/img/field-<element>.png (9-slice, transparent centre).
-     Invisible until the file exists; the colour theme above always shows. */
-  .board[data-terrain]::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1; /* behind the badges, cards and text; above the board's ambient glow */
-    border:solid transparent;border-width:26px;border-image-slice:26;border-image-repeat:round;image-rendering:pixelated}
-  .board[data-terrain="fire"]::after {border-image-source:url(img/field-fire.png)}
-  .board[data-terrain="water"]::after{border-image-source:url(img/field-water.png)}
-  .board[data-terrain="earth"]::after{border-image-source:url(img/field-earth.png)}
-  .board[data-terrain="air"]::after {border-image-source:url(img/field-air.png)}
-  .hpbadge{position:absolute;left:8px;right:8px;display:flex;align-items:center;gap:8px;padding:5px 10px;z-index:3;
-    background:rgba(16,19,16,.66);border:1px solid var(--line);border-radius:11px;backdrop-filter:blur(3px)}
-  .hpbadge.foe{top:8px} .hpbadge.me{bottom:8px}
-  .hpbadge .bname{font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
-  .hpbadge.foe .bname{color:var(--foe)} .hpbadge.me .bname{color:var(--you)}
-  .hpbadge .bhpnum{font-family:var(--dsp);font-size:19px;font-variant-numeric:tabular-nums;min-width:26px;text-align:right}
-  .hpbadge .bbar{width:70px;height:7px;border-radius:5px;background:var(--bg);overflow:hidden;border:1px solid var(--line);flex-shrink:0}
-  .hpbadge .bbar>div{height:100%;transition:width .3s}
-  .hpbadge.foe .bbar>div{background:var(--foe)} .hpbadge.me .bbar>div{background:var(--you)}
-  .hpbadge .bshields{font-size:10.5px;color:var(--soft);white-space:nowrap}
-  .hpbadge.me .bshields{display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-end;max-width:120px}
-  .zone{display:flex;gap:7px;flex-wrap:wrap;align-items:center;justify-content:center;min-height:82px;position:relative;z-index:1}
-  .fieldempty{font-size:11px;color:var(--soft);text-align:center;width:100%}
-  .clash{min-height:34px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;color:var(--soft);
-    letter-spacing:.04em;border-top:1px dashed var(--line);border-bottom:1px dashed var(--line);padding:4px 6px;z-index:2}
-  .clash .hit{color:var(--foe);font-weight:800} .clash .blk{color:var(--shield);font-weight:800} .clash b{color:var(--ink)}
-  /* a card placed on the field — portrait = attack/trap, landscape (.def) = shield in defense position */
-  .setcard{width:52px;height:70px;border-radius:9px;border:1px solid var(--line);background:var(--cardbg);position:relative;
-    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 3px 8px rgba(0,0,0,.35);
-    transition:transform .2s ease}
-  .setcard.def{width:70px;height:52px}
-  .setcard .sc-art{font-size:27px;line-height:1}
-  .setcard .sc-nm{font-size:8.5px;font-weight:700;text-align:center;line-height:1.03;max-width:100%;padding:0 2px}
-  .setcard.def .sc-nm{display:none}
-  .setcard.attack{border-color:var(--foe)} .setcard.shield{border-color:var(--shield)} .setcard.trap{border-color:var(--trap)}
-  /* the two new types (yellow Spell, purple Landscape) share every card selector */
-  .setcard.spell,.card.spell,.bigcard.spell,.booktile.spell,.tnode.spell,.rv-card.spell{border-color:var(--spell)}
-  .setcard.landscape,.card.landscape,.bigcard.landscape,.booktile.landscape,.tnode.landscape,.rv-card.landscape{border-color:var(--land)}
-  .bigcard.spell .bc-type,.card.spell .playhint{color:var(--spell)}
-  .bigcard.landscape .bc-type,.card.landscape .playhint{color:var(--land)}
-  .stchip.spell{border-color:var(--spell);color:var(--spell)} .stchip.landscape{border-color:var(--land);color:var(--land)}
-  .bigcard .bc-stats .st.el{color:var(--soft);letter-spacing:1px;font-size:12px} .bigcard .bc-stats .st.cond{color:var(--land);font-size:10px}
-  .bigcard .bc-stats .st.land{color:var(--land)}
-  #showcase .sc-msg .emp{color:var(--spell)} #showcase .sc-msg .land{color:var(--land)}
-  /* shared terrain banner on the board */
-  #terrain{margin:2px auto 0;padding:3px 10px;border-radius:999px;font-size:11px;text-align:center;max-width:92%;
-    background:color-mix(in srgb,var(--land) 22%,var(--panel));border:1px solid var(--land);color:var(--ink);animation:riseIn .3s ease-out}
-  #terrain b{color:var(--land)}
-  /* the Law box at the top of the recipe book */
-  .lawbox{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:12px;margin-bottom:10px}
-  .lawrow{display:flex;gap:8px;align-items:center;margin-top:4px;color:var(--soft)} .lawrow span{min-width:74px}
-  .k-attack{color:var(--foe)} .k-shield{color:var(--shield)} .k-spell{color:var(--spell)} .k-land{color:var(--land)} .k-trap{color:var(--trap)}
-  .setcard.committed{opacity:.86}                 /* already set in an earlier round — waits until used */
-  .setcard.committed::after{content:"🂠";position:absolute;bottom:1px;right:3px;font-size:9px;opacity:.5}
-  .setcard .rm{position:absolute;top:-7px;right:-7px;width:19px;height:19px;border-radius:50%;background:var(--panel);
-    border:1px solid var(--line);color:var(--soft);font-size:11px;line-height:1;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;z-index:2}
-  .setcard.back{color:rgba(233,236,223,.5);font-size:17px;
-    background:repeating-linear-gradient(45deg,var(--panel2),var(--panel2) 5px,#26331f 5px,#26331f 10px)}
-  .setcard.back .sc-nm{display:none}
-  .setcard.flip{transform:rotateY(90deg)}
-  @keyframes setdrop{from{opacity:0;transform:translateY(-14px) scale(.85)}to{opacity:1;transform:none}}
-  .setcard.drop{animation:setdrop .28s ease-out}
-  .cardback{width:40px;height:56px;border-radius:9px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;
-    font-size:17px;color:rgba(233,236,223,.5);
-    background:repeating-linear-gradient(45deg,var(--panel2),var(--panel2) 5px,#26331f 5px,#26331f 10px)}
-  .foelabel{width:100%;font-size:11px;color:var(--soft);text-align:center;margin-bottom:1px}
-  /* animated card backs (cosmetic) — applied to both the shop swatch and the opponent's set cards */
-  @keyframes cbpulse{0%,100%{box-shadow:0 0 0 0 rgba(84,180,131,0)}50%{box-shadow:0 0 9px 1px rgba(84,180,131,.65)}}
-  .cardback.pulse,.setcard.back.pulse{animation:cbpulse 1.4s ease-in-out infinite}
-  @keyframes cbshimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
-  .cardback.shimmer,.setcard.back.shimmer{background:linear-gradient(110deg,var(--panel2) 30%,#3a5a44 50%,var(--panel2) 70%);background-size:200% 100%;animation:cbshimmer 1.4s linear infinite}
-  @keyframes cbember{0%,100%{background-color:#2a1a12;box-shadow:inset 0 0 8px rgba(224,120,60,.35)}50%{background-color:#3b2214;box-shadow:inset 0 0 13px rgba(255,140,60,.75)}}
-  .cardback.ember,.setcard.back.ember{background:#2a1a12;animation:cbember 1.1s ease-in-out infinite}
-  @keyframes cbaurora{0%{background-position:0 0}100%{background-position:200% 0}}
-  .cardback.aurora,.setcard.back.aurora{background:linear-gradient(90deg,#153b4a,#3a2a6a,#1a5a44,#153b4a);background-size:200% 100%;animation:cbaurora 3.2s linear infinite}
-  /* rainbow name colour */
+  .board[data-terrain="fire"]{--tone:226,86,79} .board[data-terrain="water"]{--tone:79,179,192}
+  .board[data-terrain="earth"]{--tone:207,155,82} .board[data-terrain="air"]{--tone:159,185,201}
+  /* a landscape takes over the whole field: its frame round the edge, its picture on the ground */
+  .board[data-terrain]{padding:30px;border-color:rgb(var(--tone));background:
+      radial-gradient(90% 60% at 50% 50%,rgba(var(--tone),.2),rgba(var(--tone),.06)),
+      repeating-conic-gradient(rgba(255,255,255,.016) 0 25%,transparent 0 50%) 0 0/16px 16px,var(--panel)}
+  .board[data-terrain]::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+    border:26px solid transparent;border-image-slice:26;border-image-repeat:round;image-rendering:pixelated}
+  .board[data-terrain]::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.24;
+    background:center/210px no-repeat;image-rendering:pixelated;animation:groundIn .6s ease-out}
+  @keyframes groundIn{from{opacity:0;transform:scale(1.25)}}
+  .board[data-terrain="fire"]::after{border-image-source:url(img/field-fire.png)} .board[data-terrain="fire"]::before{background-image:url(img/volcano.png)}
+  .board[data-terrain="water"]::after{border-image-source:url(img/field-water.png)} .board[data-terrain="water"]::before{background-image:url(img/ocean.png)}
+  .board[data-terrain="earth"]::after{border-image-source:url(img/field-earth.png)} .board[data-terrain="earth"]::before{background-image:url(img/highlands.png)}
+  .board[data-terrain="air"]::after{border-image-source:url(img/field-air.png)} .board[data-terrain="air"]::before{background-image:url(img/tempest.png)}
+
+  .hpbadge{display:flex;align-items:center;gap:9px;padding:6px 10px 8px 7px;background:#141a14}
+  .hpbadge .ava{font-size:26px;line-height:1;flex:none} .hpbadge .ava img{width:34px;height:34px;vertical-align:middle}
+  .bmid{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+  .bline{display:flex;align-items:center;gap:7px;min-width:0;font-size:13px;line-height:1.2}
+  .bname{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .foe .bname{color:var(--foe)} .me .bname{color:var(--you)}
+  .bstat{margin-left:auto;font-size:11px;color:var(--soft);white-space:nowrap}
+  .charge{color:var(--spell);font-weight:700;font-size:12px;margin-right:4px;white-space:nowrap}
+  .bbar{height:12px;background:#0a0d0a;border:2px solid #0a0d0a;position:relative;overflow:hidden}
+  .bbar>div{height:100%;transition:width .35s steps(8);box-shadow:inset 0 2px 0 rgba(255,255,255,.28),inset 0 -2px 0 rgba(0,0,0,.25)}
+  .bbar::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(12.5% - 2px),#0a0d0a calc(12.5% - 2px) 12.5%)} /* one notch per 5 HP */
+  .foe .bbar>div{background:var(--foe)} .me .bbar>div{background:var(--you)}
+  .bbar.low>div{animation:lowhp .9s steps(2) infinite} @keyframes lowhp{50%{filter:brightness(1.6)}}
+  .bhpnum{font-family:var(--dsp);font-size:25px;line-height:1;min-width:32px;text-align:right;font-variant-numeric:tabular-nums;display:inline-block}
+
+  .zone{display:flex;gap:7px;flex-wrap:wrap;align-items:center;justify-content:center;align-content:center;min-height:96px;position:relative}
+  .ghosts{display:flex;gap:7px} .ghosts i{width:58px;height:80px;border:2px dashed rgba(255,255,255,.075);border-radius:3px}
+  .fieldempty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--soft)}
+  .clash{min-height:28px;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--ink);text-align:center;
+    background:linear-gradient(90deg,transparent,rgba(0,0,0,.32) 18%,rgba(0,0,0,.32) 82%,transparent)}
+  .clash .hit,.clash .bad{color:var(--foe);font-weight:700} .clash .blk{color:var(--shield);font-weight:700}
+  #terrain{display:inline-flex;align-items:center;gap:6px;font-size:12px} #terrain b{color:var(--land)} #terrain img{width:20px;height:20px}
+  #clash:empty{display:none}
+
+  /* ---- small cards: hand, field and recipe book ---- */
+  .mini{--k:var(--line);--tint:color-mix(in srgb,var(--cardbg) 42%,transparent);position:relative;width:78px;height:108px;padding:5px 4px 6px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+    border:2px solid var(--k);border-radius:3px;background-color:var(--cardbg);background-size:cover;background-position:center;image-rendering:pixelated;
+    box-shadow:0 0 0 2px #090c09,inset 0 2px 0 rgba(255,255,255,.14),inset 0 -3px 0 rgba(0,0,0,.35);color:var(--ink);text-align:center}
+  .mini.attack{--k:var(--foe);background-image:linear-gradient(var(--tint),var(--tint)),url(img/cardbg-attack.png)} .mini.shield{--k:var(--shield);background-image:linear-gradient(var(--tint),var(--tint)),url(img/cardbg-shield.png)}
+  .mini.trap{--k:var(--trap);background-image:linear-gradient(var(--tint),var(--tint)),url(img/cardbg-trap.png)} .mini.spell{--k:var(--spell);background-image:linear-gradient(var(--tint),var(--tint)),url(img/cardbg-spell.png)}
+  .mini.landscape{--k:var(--land);background-image:linear-gradient(var(--tint),var(--tint)),url(img/cardbg-landscape.png)}
+  .m-art{font-size:50px;line-height:1;filter:drop-shadow(0 2px 0 rgba(0,0,0,.45))}
+  .m-nm{font-size:11px;font-weight:700;line-height:1.05;text-shadow:0 1px 0 #000,0 0 4px #000}
+  .m-st{display:flex;gap:3px;justify-content:center;flex-wrap:nowrap}
+  .m-st .st{font-size:11px;font-weight:700;line-height:1;padding:3px 4px;background:rgba(8,11,8,.82);border-radius:2px;white-space:nowrap}
+  .st.dmg{color:#ff8a80} .st.heal{color:#7fdcaa} .st.blk{color:#8fdce6} .st.emp{color:var(--spell)} .st.land{color:#c9a6f2}
+  .m-cost{position:absolute;top:-7px;left:-7px;width:23px;height:23px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;z-index:1;
+    background:url(img/mana.png) center/cover;image-rendering:pixelated;color:#fff;text-shadow:0 0 2px #000,0 0 2px #000,0 1px 2px #000,0 0 4px #000}
+  .m-n{position:absolute;top:-6px;right:-6px;font-size:11px;font-weight:700;background:var(--ink);color:#10150f;padding:1px 5px;border-radius:2px;z-index:1}
+
+  .setcard{position:relative;transition:transform .2s ease}
+  .setcard .mini{width:58px;height:80px;padding:3px 2px 4px} .setcard .m-art{font-size:34px} .setcard .m-nm{font-size:9.5px}
+  .setcard .m-st .st{font-size:10px;padding:2px 3px} .setcard .m-st .st+.st{display:none}
+  .setcard.def .mini{width:80px;height:58px} .setcard.def .m-st{display:none}
+  .setcard.committed .mini{filter:brightness(.72)}  /* already waiting from an earlier round */
+  .setcard .rm{position:absolute;top:-9px;right:-9px;width:24px;height:24px;border-radius:3px;background:var(--panel2);border:2px solid #090c09;color:var(--ink);
+    font-size:12px;line-height:1;padding:0;display:flex;align-items:center;justify-content:center;z-index:2}
+  .setcard .rm::after{content:"";position:absolute;inset:-9px} /* finger-sized */
+  .setcard.back,.cardback{width:58px;height:80px;border-radius:3px;border:2px solid #55684f;box-shadow:0 0 0 2px #090c09,inset 0 0 0 3px rgba(0,0,0,.25);
+    background:repeating-conic-gradient(#2d3a2a 0 25%,#232e21 0 50%) 0 0/12px 12px;display:flex;align-items:center;justify-content:center}
+  .setcard.back.def{width:80px;height:58px}
+  .setcard.back i,.cardback i{width:26px;height:26px;background:url(img/mana.png) center/contain no-repeat;image-rendering:pixelated;opacity:.8}
+  @keyframes setdrop{from{opacity:0;transform:translateY(-14px) scale(.85)}to{opacity:1;transform:none}} .setcard.drop{animation:setdrop .28s ease-out}
+  /* animated card backs (cosmetic) — the shop swatch and the opponent's set cards */
+  @keyframes cbpulse{0%,100%{box-shadow:0 0 0 2px #090c09}50%{box-shadow:0 0 0 2px #090c09,0 0 11px 3px rgba(84,180,131,.65)}} .cardback.pulse,.setcard.back.pulse{animation:cbpulse 1.4s ease-in-out infinite}
+  @keyframes cbshimmer{0%{background-position:200% 0}100%{background-position:-200% 0}} .cardback.shimmer,.setcard.back.shimmer{background:linear-gradient(110deg,var(--panel2) 30%,#3a5a44 50%,var(--panel2) 70%);background-size:200% 100%;animation:cbshimmer 1.4s linear infinite}
+  @keyframes cbember{0%,100%{background-color:#2a1a12;box-shadow:0 0 0 2px #090c09,inset 0 0 8px rgba(224,120,60,.35)}50%{background-color:#3b2214;box-shadow:0 0 0 2px #090c09,inset 0 0 13px rgba(255,140,60,.75)}} .cardback.ember,.setcard.back.ember{background:#2a1a12;animation:cbember 1.1s ease-in-out infinite}
+  @keyframes cbaurora{0%{background-position:0 0}100%{background-position:200% 0}} .cardback.aurora,.setcard.back.aurora{background:linear-gradient(90deg,#153b4a,#3a2a6a,#1a5a44,#153b4a);background-size:200% 100%;animation:cbaurora 3.2s linear infinite}
   @keyframes rainbowmove{0%{background-position:0% 50%}100%{background-position:200% 50%}}
-  .rainbow-text{background:linear-gradient(90deg,#e2564f,#f5c542,#54d1a0,#4fb3ff,#b98cff,#e2564f);background-size:200% auto;
-    -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:rainbowmove 3s linear infinite}
+  .rainbow-text{background:linear-gradient(90deg,#e2564f,#f5c542,#54d1a0,#4fb3ff,#b98cff,#e2564f);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:rainbowmove 3s linear infinite}
 
-  .craft{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
-  .bases{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-  .base{width:60px;height:60px;border-radius:12px;font-size:26px;display:flex;flex-direction:column;
-    align-items:center;justify-content:center;gap:2px;line-height:1}
-  .base small{font-size:10px;color:var(--soft);font-weight:600}
-  /* pixel-art element image, sized to sit like an emoji glyph */
-  .elglyph{width:1.05em;height:1.05em;object-fit:contain;vertical-align:-0.18em;image-rendering:pixelated;display:inline-block}
-  .manaicon{width:1.15em;height:1.15em;object-fit:contain;vertical-align:-0.22em;image-rendering:pixelated;display:inline-block}
-  .avicon{width:1.3em;height:1.3em;object-fit:contain;vertical-align:-0.28em;image-rendering:pixelated;display:inline-block}
-  .tierbadge{width:1.15em;height:1.15em;object-fit:contain;vertical-align:-0.2em;image-rendering:pixelated;display:inline-block}
-  .uiart{width:1.15em;height:1.15em;object-fit:contain;vertical-align:-0.18em;image-rendering:pixelated;display:inline-block}
-  /* upper-right profile chip → opens settings */
-  #profilechip{display:flex;align-items:center;gap:7px;padding:4px 9px 4px 5px;border-radius:22px;background:var(--panel2);border:1px solid var(--line);max-width:190px}
-  #profilechip:hover{border-color:var(--accent)}
-  #profilechip .pc-ava{width:26px;height:26px;border-radius:50%;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;overflow:hidden}
-  #profilechip .pc-ava .avicon,#profilechip .pc-ava .elglyph{width:20px;height:20px;vertical-align:middle}
-  #profilechip .pc-txt{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15;min-width:0}
-  #profilechip .pc-name{font-size:12.5px;font-weight:700;color:var(--ink);max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  #profilechip .pc-rank{font-size:10.5px;color:var(--soft);white-space:nowrap}
-  /* settings sheet */
-  .setprof{display:flex;align-items:center;gap:12px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px}
-  .setprof .setava{width:56px;height:56px;border-radius:50%;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:34px;flex-shrink:0;overflow:hidden}
-  .setprof .setava .avicon,.setprof .setava .elglyph{width:44px;height:44px;vertical-align:middle}
-  .setprof .setname{font-family:var(--dsp);font-size:18px;font-weight:600}
-  .setprof .setrank{font-size:12px;color:var(--soft);margin-top:2px}
-  .setprof .setcoins{font-size:13px;color:var(--amber);font-weight:700;margin-top:3px}
-  .setgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-  .setgrid button{padding:11px 8px;font-size:13px}
-  .setwide{width:100%;margin-top:10px;padding:10px}
-  .base.locked{opacity:.3;pointer-events:none;border-color:var(--foe)}
-  .combine{display:flex;align-items:center;justify-content:center;gap:10px;margin:12px 0 4px}
-  #undo{padding:6px 10px;font-size:12px;border-color:var(--amber);color:var(--amber);background:var(--panel)}
-  #undo[hidden]{display:none}
-  .slot{width:56px;height:56px;border:1.5px dashed var(--line);border-radius:12px;display:flex;
-    align-items:center;justify-content:center;font-size:24px;color:var(--soft);cursor:pointer}
-  .slot.full{border-style:solid;border-color:var(--accent)}
-  .op{font-family:var(--dsp);font-size:22px;color:var(--soft)}
-  .hint{text-align:center;font-size:12px;color:var(--soft);min-height:16px;margin-top:6px}
-  .turnbar{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);
-    border-radius:12px;padding:8px 12px;font-weight:700}
-  .turnbar.mine{border-color:var(--accent)} .turnbar.theirs{opacity:.7}
-  #roundmsg{flex:1} .turnbar.mine #roundmsg{color:var(--you)} .turnbar.theirs #roundmsg{color:var(--soft)}
-  #timer{font-variant-numeric:tabular-nums;font-size:13px;font-weight:700;color:var(--soft)}
-  .apdots{display:flex;gap:4px;flex-wrap:wrap;max-width:120px;justify-content:center}
-  .apdots span{width:16px;height:16px;border-radius:50%;background-color:var(--line);
-    background-image:url(img/mana.png);background-size:cover;background-position:center;background-repeat:no-repeat;
-    image-rendering:pixelated;opacity:.32;transition:opacity .15s} /* mana orb pip; dim = spent */
-  .apdots span.on{opacity:1}
-  .apdots span.bank{box-shadow:0 0 0 2px var(--shield)} /* the one bankable mana */
-  #ready{color:#0e120a}                 /* px pri paints the green pixel skin; keep only the dark ink */
-  #ready:disabled{opacity:.5}           /* px handles the grayed-out look */
-  .craft.off{opacity:.45;pointer-events:none}
-  .planstrip{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:30px;
-    background:var(--panel);border:1px dashed var(--line);border-radius:12px;padding:8px 12px}
-  .planlabel{font-size:12px;font-weight:700;color:var(--soft)}
-  .planhint{font-size:12px;color:var(--soft)}
-  .stchip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;
-    border-radius:8px;padding:3px 6px 3px 9px;border:1px solid var(--line)}
-  .stchip.attack{border-color:var(--foe);color:var(--foe)}
-  .stchip.shield{border-color:var(--shield);color:var(--shield)}
-  .stchip.curse{border-color:var(--amber);color:var(--amber)}
-  .stchip button{background:transparent;border:none;color:inherit;padding:0 2px;font-size:13px;cursor:pointer}
+  .turnbar{display:flex;align-items:center;gap:10px;padding:7px 8px 9px 12px} .turnbar.theirs{opacity:.75}
+  .rinfo{flex:1;min-width:0} #roundmsg{font-weight:700;font-size:15px} #timer{font-variant-numeric:tabular-nums;font-size:14px;font-weight:700;margin-left:6px}
+  #roundnote{font-size:11px;color:var(--soft)} #roundnote:empty{display:none} #roundnote .bad{color:var(--foe)}
+  .apdots{display:flex;gap:3px;flex-wrap:wrap;max-width:112px;justify-content:flex-end}
+  .apdots span{width:19px;height:19px;background:url(img/mana.png) center/cover;image-rendering:pixelated;filter:grayscale(1) brightness(.45);transition:filter .15s} .apdots span.on{filter:none}
+  #ready{min-width:86px;min-height:44px}
+  .craft{padding:10px 10px 11px} .craft.off{opacity:.45;pointer-events:none}
+  .craftrow{display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap} .bases{display:flex;gap:6px}
+  .base{width:58px;height:58px;font-size:29px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1;padding:0 0 3px;background:var(--panel2)}
+  .base small{font-size:10px;color:var(--soft);font-weight:600;text-transform:capitalize}
+  .base.fire{border-color:#7a352d} .base.water{border-color:#2d5f7a} .base.earth{border-color:#6e5230} .base.air{border-color:#5d6f78}
+  .base:active{transform:translateY(2px)}
+  .combine{display:flex;align-items:center;gap:7px}
+  .slot{width:50px;height:50px;border:2px dashed #46573f;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:30px;cursor:pointer;background:rgba(0,0,0,.2)} .slot.full{border-style:solid;border-color:var(--accent)}
+  .op{font-family:var(--dsp);font-size:20px;color:var(--soft)}
+  .hintrow{display:flex;align-items:center;gap:8px;margin-top:8px;min-height:32px} .hint{flex:1;text-align:center;font-size:12.5px;line-height:1.35;color:var(--soft)} .hint b{color:var(--ink)} .hint.bad{color:#ff9a92}
+  #undo{padding:6px 10px 8px;font-size:12px;color:var(--amber);white-space:nowrap}
 
-  .hand{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
-  .card,.card *{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none} /* no text selection / iOS callout on long-press */
-  .card{background:var(--cardbg);border:1px solid var(--line);border-radius:12px;padding:8px 6px;
-    display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;cursor:pointer;
-    touch-action:none} /* our JS owns the touch gesture (tap/drag/hold), so the browser doesn't scroll or select */
-  .card:hover{border-color:var(--accent)}
-  .card.item{opacity:.92}
-  .card .em{font-size:26px;line-height:1}
-  .card .cn{font-size:11.5px;font-weight:700}
-  .card .cd2{font-size:10px;color:var(--soft)}
-  .card.attack{border-color:var(--foe)} .card.shield{border-color:var(--shield)} .card.trap{border-color:var(--trap)}
-  .card button{width:100%;padding:5px;font-size:11px;margin-top:2px}
-  .emptyhand{color:var(--soft);font-size:13px;text-align:center;padding:10px;grid-column:1/-1}
-  .card.playable{cursor:grab;touch-action:none}
-  .card.playable:active{cursor:grabbing}
-  .card .playhint{font-size:9.5px;font-weight:700;letter-spacing:.02em;margin-top:2px}
-  .card.attack .playhint,.card.curse .playhint{color:var(--foe)}
-  .card.shield .playhint{color:var(--shield)}
-  .dragghost{position:fixed;z-index:40;pointer-events:none;transform:translate(-50%,-50%);
-    background:var(--panel2);border:2px solid var(--accent);border-radius:12px;padding:8px 12px;
-    display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:700;
-    box-shadow:0 10px 28px rgba(0,0,0,.55);opacity:.96}
-  .dragghost .em{font-size:28px;line-height:1}
-  .fighter.droptarget{outline:2px dashed var(--accent);outline-offset:2px;background:var(--panel2)}
-  body.dragging, body.dragging *{user-select:none!important;-webkit-user-select:none!important;cursor:grabbing!important}
-  /* proper (LoR-style) card face — used by the hover preview and the drag ghost */
-  .bigcard{position:relative;width:172px;box-sizing:border-box;padding:19px 16px 18px;border-radius:14px;text-align:center;color:var(--ink);
-    font-family:var(--body);background:linear-gradient(165deg,var(--panel2),var(--panel));border:2px solid var(--line);
-    box-shadow:0 12px 34px rgba(0,0,0,.55)}
-  .bigcard.attack{border-color:var(--foe)} .bigcard.shield{border-color:var(--shield)} .bigcard.trap{border-color:var(--trap)}
-  .bigcard .bc-body{position:relative;z-index:1}       /* content sits above the background art, inside the frame */
-  /* optional card-BACKGROUND art — drop img/cardbg-<kind>.png (172x230); invisible until then */
-  .bigcard .bc-bg{position:absolute;inset:0;border-radius:12px;z-index:0;pointer-events:none;
-    background-size:cover;background-position:center;background-repeat:no-repeat;opacity:.7}
-  .bigcard.attack    .bc-bg{background-image:url(img/cardbg-attack.png)}
-  .bigcard.shield    .bc-bg{background-image:url(img/cardbg-shield.png)}
-  .bigcard.trap      .bc-bg{background-image:url(img/cardbg-trap.png)}
-  .bigcard.spell     .bc-bg{background-image:url(img/cardbg-spell.png)}
-  .bigcard.landscape .bc-bg{background-image:url(img/cardbg-landscape.png)}
-  /* optional card-BORDER/frame art — drop img/frame-<kind>.png (172x230, transparent centre) */
-  .bigcard .bc-frame{position:absolute;inset:0;z-index:3;pointer-events:none;
-    background-size:100% 100%;background-repeat:no-repeat}
-  .bigcard.attack    .bc-frame{background-image:url(img/frame-attack.png)}
-  .bigcard.shield    .bc-frame{background-image:url(img/frame-shield.png)}
-  .bigcard.trap      .bc-frame{background-image:url(img/frame-trap.png)}
-  .bigcard.spell     .bc-frame{background-image:url(img/frame-spell.png)}
-  .bigcard.landscape .bc-frame{background-image:url(img/frame-landscape.png)}
-  /* the top row (type + cost) sits ABOVE the frame art so the ornate border never covers it */
-  .bigcard .bc-top{position:relative;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px}
-  .bigcard .bc-type{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);
-    padding:2px 7px;border-radius:7px;background:rgba(6,9,4,.62);backdrop-filter:blur(1px)}
-  .bigcard.attack .bc-type{color:var(--foe)} .bigcard.shield .bc-type{color:var(--shield)} .bigcard.trap .bc-type{color:var(--trap)}
-  .bigcard .bc-cost{display:inline-flex;align-items:center;gap:1px;justify-content:center;height:21px;padding:0 7px;border-radius:11px;
-    background:var(--amber);color:#241a08;font-size:12px;font-weight:800;box-shadow:0 0 0 2px rgba(6,9,4,.55)}
-  .bigcard .bc-art{height:104px;display:flex;align-items:center;justify-content:center;font-size:82px;border-radius:12px;
-    border:1px solid var(--line);background:radial-gradient(circle at 50% 42%,rgba(255,255,255,.09),transparent 68%),var(--cardbg)}
-  .bigcard .bc-art .elglyph{width:1.05em;height:1.05em;image-rendering:pixelated;vertical-align:middle}
-  .bigcard .bc-name{font-family:var(--dsp);font-size:16px;font-weight:600;margin-top:6px;line-height:1.1}
-  .bigcard .bc-stats{display:flex;justify-content:center;gap:8px;margin-top:5px;flex-wrap:wrap;min-height:8px}
-  .bigcard .bc-stats .st{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:800;
-    background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:2px 7px}
-  .bigcard .bc-stats .st.dmg{color:var(--foe)} .bigcard .bc-stats .st.heal{color:var(--you)}
-  .bigcard .bc-info{font-size:10.5px;color:var(--soft);margin-top:6px;line-height:1.32;min-height:14px}
-  .bigcard .bc-recipe{font-size:9.5px;color:var(--soft);opacity:.85;border-top:1px solid var(--line);margin-top:7px;padding-top:5px}
-  #cardpreview{position:fixed;z-index:60;pointer-events:none;display:none;animation:cardpop .12s ease-out}
-  @keyframes cardpop{from{opacity:0;transform:translateY(6px) scale(.96)}to{opacity:1;transform:none}}
+  .hand{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;padding:8px 6px 14px}
+  .card,.card *{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+  .card{cursor:grab;touch-action:none;transition:transform .12s} .card:hover{transform:translateY(-4px)} .card.poor .mini{filter:saturate(.45) brightness(.72)}
+  .emptyhand{color:var(--soft);font-size:13px;text-align:center;padding:14px}
+  .dragghost{position:fixed;z-index:40;pointer-events:none;transform:translate(-50%,-50%) rotate(-4deg)}
+  body.dragging,body.dragging *{user-select:none!important;-webkit-user-select:none!important;cursor:grabbing!important}
+
+  /* ---- the full card: 172x230 frame art at a fixed size, text always inside the frame ---- */
+  .bigcard{position:relative;width:206px;height:276px;color:var(--ink);text-align:center;background:var(--cardbg);box-shadow:0 0 0 2px #090c09,0 12px 30px rgba(0,0,0,.5)}
+  .bc-bg,.bc-frame{position:absolute;inset:0;background-size:100% 100%;image-rendering:pixelated;pointer-events:none} .bc-bg{opacity:.72}
+  .bigcard.attack .bc-bg{background-image:url(img/cardbg-attack.png)} .bigcard.attack .bc-frame{background-image:url(img/frame-attack.png)}
+  .bigcard.shield .bc-bg{background-image:url(img/cardbg-shield.png)} .bigcard.shield .bc-frame{background-image:url(img/frame-shield.png)}
+  .bigcard.trap .bc-bg{background-image:url(img/cardbg-trap.png)} .bigcard.trap .bc-frame{background-image:url(img/frame-trap.png)}
+  .bigcard.spell .bc-bg{background-image:url(img/cardbg-spell.png)} .bigcard.spell .bc-frame{background-image:url(img/frame-spell.png)}
+  .bigcard.landscape .bc-bg{background-image:url(img/cardbg-landscape.png)} .bigcard.landscape .bc-frame{background-image:url(img/frame-landscape.png)}
+  .bc-body{position:absolute;inset:27px 19px 26px;display:flex;flex-direction:column;align-items:center} /* clears the teeth on the trap and landscape frames */
+  .bc-top{width:100%;display:flex;align-items:center;justify-content:space-between;min-height:22px}
+  .bc-type{font-size:12px;font-weight:700;padding:2px 7px;background:rgba(6,9,4,.8);border-radius:2px}
+  .attack .bc-type,.k-attack{color:#ff8a80} .shield .bc-type,.k-shield{color:#8fdce6} .trap .bc-type,.k-trap{color:#8fdc9b} .spell .bc-type,.k-spell{color:var(--spell)} .landscape .bc-type,.k-land,.k-landscape{color:#c9a6f2}
+  .bc-cost{display:inline-flex;align-items:center;gap:3px;font-size:15px;font-weight:700;padding:1px 7px 1px 4px;background:var(--amber);color:#1d1506;border-radius:2px} .bc-cost img{width:18px;height:18px}
+  .bc-art{font-size:84px;line-height:1;margin:1px 0;filter:drop-shadow(0 3px 0 rgba(0,0,0,.45))} .bc-art img{vertical-align:top}
+  .bc-name{font-family:var(--dsp);font-size:18px;font-weight:600;line-height:1.1;text-shadow:0 2px 0 rgba(0,0,0,.6)}
+  .bc-stats{display:flex;justify-content:center;gap:5px;margin-top:4px} .bc-stats .st{font-size:13px;font-weight:700;padding:2px 7px;background:rgba(6,9,4,.8);border-radius:2px;white-space:nowrap}
+  .bc-info{font-size:11.5px;line-height:1.25;margin-top:5px;color:#dfe5d6;text-shadow:0 1px 2px #000}
+  .bc-recipe{font-size:11px;color:#c3cbb8;margin-top:auto;white-space:nowrap;text-shadow:0 1px 2px #000}
+  #cardpreview{position:fixed;z-index:60;pointer-events:none;display:none;animation:cardpop .12s ease-out} @keyframes cardpop{from{opacity:0;transform:translateY(6px) scale(.96)}to{opacity:1;transform:none}}
+
   /* reveal: a dimmed stage where each card DASHES in its attack direction (up = at the enemy, down = at you) */
-  #showcase{position:fixed;inset:0;z-index:70;pointer-events:none;display:none;opacity:0;transition:opacity .2s ease;
-    background:radial-gradient(circle at 50% 46%,rgba(8,10,7,.34) 0%,rgba(8,10,7,.62) 55%,rgba(8,10,7,.82) 100%)}
+  #showcase{position:fixed;inset:0;z-index:70;pointer-events:none;display:none;opacity:0;transition:opacity .2s ease;background:radial-gradient(circle at 50% 46%,rgba(8,10,7,.4),rgba(8,10,7,.84))}
   #showcase.in{opacity:1}
-  #showcase .sc-owner{position:absolute;left:0;right:0;top:15%;text-align:center;font-size:13px;font-weight:800;letter-spacing:.14em;
-    opacity:0;transition:opacity .25s ease .05s} #showcase.in .sc-owner{opacity:1}
-  #showcase .sc-msg{position:absolute;left:0;right:0;top:71%;text-align:center;font-family:var(--dsp);font-size:26px;font-weight:800;
-    color:var(--ink);text-shadow:0 2px 10px rgba(0,0,0,.85);opacity:0;transition:opacity .18s ease}
-  #showcase.in .sc-msg{opacity:1}
-  #showcase .sc-msg .hit{color:var(--foe)} #showcase .sc-msg .blk{color:var(--shield)} #showcase .sc-msg .heal,#showcase .sc-msg .you{color:var(--you)}
-  #showcase .sc-card{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);will-change:transform,opacity}
-  #showcase .sc-card .bigcard{transform:scale(.98);box-shadow:0 18px 52px rgba(0,0,0,.72)}
-  @keyframes dashUp{0%{opacity:0;transform:translate(-50%,90px) scale(.7)}42%{opacity:1;transform:translate(-50%,6px) scale(1)}62%{transform:translate(-50%,-34px) scale(1.04)}100%{opacity:1;transform:translate(-50%,-16px) scale(1)}}
-  @keyframes dashDown{0%{opacity:0;transform:translate(-50%,-90px) scale(.7)}42%{opacity:1;transform:translate(-50%,-6px) scale(1)}62%{transform:translate(-50%,34px) scale(1.04)}100%{opacity:1;transform:translate(-50%,16px) scale(1)}}
-  @keyframes dashPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.62)}70%{transform:translate(-50%,-50%) scale(1.05)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
-  #showcase .sc-card.up{animation:dashUp .52s cubic-bezier(.2,.85,.3,1) forwards}
-  #showcase .sc-card.down{animation:dashDown .52s cubic-bezier(.2,.85,.3,1) forwards}
-  #showcase .sc-card.pop{animation:dashPop .34s cubic-bezier(.2,1.3,.4,1) forwards}
+  .sc-owner{position:absolute;left:0;right:0;top:calc(46% - 200px);text-align:center;font-size:14px;font-weight:700;letter-spacing:.06em}
+  .sc-msg{position:absolute;left:0;right:0;top:calc(46% + 186px);display:flex;gap:12px;justify-content:center;align-items:center;font-family:var(--dsp);font-size:30px;font-weight:600;text-shadow:0 3px 0 #000,0 0 12px #000;animation:cardpop .16s ease-out}
+  .sc-msg .hit{color:#ff7a70} .sc-msg .blk{color:#8fdce6} .sc-msg .heal,.sc-msg .you{color:#7fdcaa} .sc-msg .emp{color:var(--spell)} .sc-msg .land{color:#c9a6f2}
+  .sc-card{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%)}
+  @keyframes dashUp{0%{opacity:0;transform:translate(-50%,20%) scale(.7)}42%{opacity:1;transform:translate(-50%,-46%)}62%{transform:translate(-50%,-64%) scale(1.04)}100%{transform:translate(-50%,-50%)}}
+  @keyframes dashDown{0%{opacity:0;transform:translate(-50%,-120%) scale(.7)}42%{opacity:1;transform:translate(-50%,-54%)}62%{transform:translate(-50%,-36%) scale(1.04)}100%{transform:translate(-50%,-50%)}}
+  @keyframes dashPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.62)}70%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}100%{transform:translate(-50%,-50%)}}
+  .sc-card.up{animation:dashUp .52s cubic-bezier(.2,.85,.3,1)} .sc-card.down{animation:dashDown .52s cubic-bezier(.2,.85,.3,1)} .sc-card.pop{animation:dashPop .34s cubic-bezier(.2,1.3,.4,1)}
   #showcase .out{animation:none!important;opacity:0!important;transition:opacity .22s ease}
-  /* the blocking shield SLAMS on top of the attack card (higher z so it's never hidden), from the defender's side */
-  #showcase .sc-block{position:absolute;left:50%;top:46%;z-index:6;transform:translate(-50%,-50%);will-change:transform,opacity}
-  #showcase .sc-block .bigcard{transform:scale(.98);box-shadow:0 14px 40px rgba(0,0,0,.72)}
-  @keyframes slamFromBottom{0%{opacity:0;transform:translate(-46%,120%) scale(.82) rotate(-12deg)}70%{opacity:1;transform:translate(-42%,-30%) scale(1.03) rotate(7deg)}100%{opacity:1;transform:translate(-42%,-34%) scale(1) rotate(8deg)}}
-  @keyframes slamFromTop{0%{opacity:0;transform:translate(-46%,-220%) scale(.82) rotate(12deg)}70%{opacity:1;transform:translate(-42%,-38%) scale(1.03) rotate(-7deg)}100%{opacity:1;transform:translate(-42%,-34%) scale(1) rotate(-8deg)}}
-  #showcase .sc-block.fromBottom{animation:slamFromBottom .44s cubic-bezier(.2,1.05,.35,1) forwards}
-  #showcase .sc-block.fromTop{animation:slamFromTop .44s cubic-bezier(.2,1.05,.35,1) forwards}
-  .dragghost.big{background:none;border:none;box-shadow:none;padding:0;transform:translate(-50%,-50%) rotate(-4deg) scale(1.03)}
-
-  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-  .shake{animation:shake .3s}
-  /* reveal animation */
-  .reveal{position:fixed;inset:0;background:rgba(8,10,7,.82);display:none;flex-direction:column;
-    align-items:center;justify-content:center;gap:12px;padding:20px;z-index:20}
-  .reveal.show{display:flex}
-  .reveal.hitshake{animation:shake .32s}
-  .rv-side{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;max-width:520px}
-  .rv-name{font-weight:700;font-size:14px}
-  .rv-name.foe{color:var(--foe)} .rv-name.me{color:var(--you)}
-  .rv-hp{font-family:var(--dsp);font-size:26px;font-variant-numeric:tabular-nums;transition:color .2s}
-  .rv-cards{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;min-height:74px}
-  .rv-card{width:66px;height:70px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);
-    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
-    opacity:0;transform:rotateY(90deg);transition:transform .35s,opacity .35s}
-  .rv-card.up{opacity:1;transform:rotateY(0)}
-  .rv-card .em{font-size:26px;line-height:1} .rv-card .nm{font-size:10px;font-weight:700;text-align:center}
-  .rv-card.attack{border-color:var(--foe)} .rv-card.shield{border-color:var(--shield)} .rv-card.trap{border-color:var(--trap)}
-  .rv-mid{min-height:44px;display:flex;align-items:center;justify-content:center;
-    font-family:var(--dsp);font-size:20px;font-weight:600;text-align:center;padding:0 10px}
-  .rv-mid .blk{color:var(--shield)} .rv-mid .hit{color:var(--foe)}
+  .sc-block{position:absolute;left:50%;top:46%;z-index:6;transform:translate(-38%,-40%) rotate(8deg)}
+  @keyframes slamFromBottom{0%{opacity:0;transform:translate(-40%,120%) scale(.82) rotate(-12deg)}70%{opacity:1;transform:translate(-38%,-46%) scale(1.04) rotate(7deg)}100%{transform:translate(-38%,-40%) rotate(8deg)}}
+  @keyframes slamFromTop{0%{opacity:0;transform:translate(-40%,-220%) scale(.82) rotate(12deg)}70%{opacity:1;transform:translate(-38%,-34%) scale(1.04) rotate(7deg)}100%{transform:translate(-38%,-40%) rotate(8deg)}}
+  .sc-block.fromBottom{animation:slamFromBottom .44s cubic-bezier(.2,1.05,.35,1)} .sc-block.fromTop{animation:slamFromTop .44s cubic-bezier(.2,1.05,.35,1)}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}} .shake{animation:shake .3s}
   @keyframes floatup{0%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-46px)}}
-  .dmgfloat{position:absolute;left:50%;top:6px;font-family:var(--dsp);font-weight:700;font-size:28px;
-    color:var(--foe);animation:floatup .8s ease-out forwards;pointer-events:none}
-  /* ---- polish animations ---- */
-  @keyframes riseIn{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
-  .sheetbox{animation:riseIn .22s ease-out} .nmbox{animation:riseIn .2s ease-out}
-  .over .box{animation:riseIn .3s cubic-bezier(.2,1.25,.4,1)}
-  @keyframes tilePop{from{opacity:0;transform:translateY(9px) scale(.9)}to{opacity:1;transform:none}}
-  .booktile{animation:tilePop .28s ease-out both}
-  .booktile:nth-child(2){animation-delay:.04s} .booktile:nth-child(3){animation-delay:.08s}
-  .booktile:nth-child(4){animation-delay:.12s} .booktile:nth-child(5){animation-delay:.16s} .booktile:nth-child(6){animation-delay:.2s}
-  .setgrid button{animation:tilePop .26s ease-out both}
-  .setgrid button:nth-child(2){animation-delay:.04s} .setgrid button:nth-child(3){animation-delay:.08s}
-  .setgrid button:nth-child(4){animation-delay:.12s} .setgrid button:nth-child(5){animation-delay:.16s} .setgrid button:nth-child(6){animation-delay:.2s}
-  @keyframes hpbump{0%{transform:scale(1)}28%{transform:scale(1.4)}100%{transform:scale(1)}}
-  .bhpnum.bump{animation:hpbump .42s ease-out} .bhpnum{display:inline-block}
-  @keyframes healbump{0%{transform:scale(1);color:var(--ink)}28%{transform:scale(1.4);color:var(--you)}100%{transform:scale(1)}}
-  .bhpnum.heal{animation:healbump .5s ease-out}
-  @keyframes craftpop{0%{opacity:0;transform:scale(.55) translateY(8px)}62%{transform:scale(1.09)}100%{opacity:1;transform:none}}
-  .card.pop{animation:craftpop .34s ease-out}
-  @keyframes readyglow{0%,100%{box-shadow:0 0 0 0 rgba(84,180,131,.55)}50%{box-shadow:0 0 0 6px rgba(84,180,131,0)}}
-  .turnbar.mine #ready:not(:disabled){animation:readyglow 1.9s ease-in-out infinite}
+  .dmgfloat{position:absolute;left:50%;top:22px;z-index:3;font-family:var(--dsp);font-weight:600;font-size:32px;color:#ff7a70;text-shadow:0 3px 0 #000;animation:floatup 1.1s ease-out forwards;pointer-events:none}
+  @keyframes riseIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  .sheetbox,.nmbox,.over .box{animation:riseIn .22s ease-out}
+  @keyframes hpbump{28%{transform:scale(1.4)}} .bhpnum.bump{animation:hpbump .42s ease-out} @keyframes healbump{28%{transform:scale(1.4);color:var(--you)}} .bhpnum.heal{animation:healbump .5s ease-out}
+  @keyframes craftpop{0%{opacity:0;transform:scale(.55) translateY(8px)}62%{transform:scale(1.09)}100%{opacity:1;transform:none}} .card.pop{animation:craftpop .34s ease-out}
   @keyframes hitflash{0%{opacity:0}18%{opacity:.55}100%{opacity:0}}
-  #hitflash{position:fixed;inset:0;z-index:64;pointer-events:none;opacity:0;
-    background:radial-gradient(circle at 50% 45%,transparent 42%,rgba(226,86,79,.5))}
-  #hitflash.on{animation:hitflash .42s ease-out}
-  .lobby>button:hover,.setgrid button:hover,#menu>.pri:hover{transform:translateY(-1px)}
-  .base:active{transform:scale(.9)} .booktile:active{transform:scale(.96)}
-  .over{position:fixed;inset:0;background:rgba(8,10,7,.86);display:none;align-items:center;justify-content:center;padding:20px;z-index:21}
-  /* cheat sheet / recipe book */
-  .sheet{position:fixed;inset:0;background:rgba(8,10,7,.86);display:flex;align-items:center;justify-content:center;padding:16px;z-index:25}
-  .sheet[hidden]{display:none}
-  .sheetbox{background:var(--panel);border:1px solid var(--line);border-radius:16px;max-width:460px;width:100%;max-height:86vh;overflow-y:auto;padding:16px}
-  .sheethead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;position:sticky;top:-16px;background:var(--panel);padding-top:2px}
-  .sheethead b{font-family:var(--dsp);font-size:18px}
-  .sheethead button{background:var(--panel2);padding:4px 10px}
-  .sheethead #sheetback{color:var(--accent);border-color:var(--accent)}
-  .sheet h3{font-family:var(--dsp);font-size:13px;color:var(--soft);margin:14px 0 6px;text-transform:uppercase;letter-spacing:.05em}
-  /* recipe book — a binder of card tiles */
-  .bookgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin:6px 0 10px}
-  .booktile{display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 6px;border-radius:12px;border:1px solid var(--line);background:var(--cardbg);cursor:pointer;text-align:center;transition:transform .12s,border-color .12s}
-  .booktile:hover{border-color:var(--accent);transform:translateY(-2px)}
-  .booktile .bt-art{font-size:34px;line-height:1}
-  .booktile .bt-nm{font-size:10.5px;font-weight:700;line-height:1.1}
-  .booktile.attack{border-color:var(--foe)} .booktile.shield{border-color:var(--shield)} .booktile.trap{border-color:var(--trap)}
-  .bookcardwrap{display:flex;justify-content:center;margin:10px 0 40px}
-  .bookcardwrap .bigcard{transform:scale(1.15);transform-origin:top center}
-  .crow{display:flex;align-items:center;gap:8px;font-size:13px;padding:5px 0;border-bottom:1px solid var(--line)}
-  .crow .a{color:var(--foe);font-weight:600;flex:1} .crow .s{color:var(--shield);font-weight:600}
-  .crow .arrow{color:var(--soft)}
-  .rrow{font-size:13px;padding:4px 0;border-bottom:1px solid var(--line)}
-  .rrow .r{color:var(--soft)}
-  .sheetnote{font-size:12px;color:var(--soft);margin-top:12px}
-  .rrow.click,.crow.click{cursor:pointer;border-radius:6px} .rrow.click:hover,.crow.click:hover{background:var(--panel2)}
-  /* patch notes */
-  .patch{border-bottom:1px solid var(--line);padding:12px 0} .patch:last-child{border-bottom:0}
-  .patchhead{font-family:var(--dsp);font-size:15px;margin-bottom:7px} .patchhead .pv{color:var(--accent)}
-  .pnote{display:flex;gap:9px;align-items:flex-start;font-size:13px;line-height:1.4;padding:3px 0}
-  .ptag{flex-shrink:0;font-size:10px;font-weight:800;color:#0e120a;border-radius:5px;padding:2px 0;text-transform:uppercase;letter-spacing:.03em;width:58px;text-align:center}
-  /* ---- card inspector ---- */
-  .inspect{display:flex;flex-direction:column;align-items:center;gap:10px}
-  .icard{width:130px;border-radius:16px;border:2px solid var(--line);background:var(--panel2);padding:14px 12px;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.35)}
-  .icard .iem{font-size:46px;line-height:1}
-  .icard .inm{font-family:var(--dsp);font-size:18px;font-weight:600;margin-top:3px}
-  .icard .ikind{font-size:10px;color:var(--soft);text-transform:uppercase;letter-spacing:.08em;margin-top:1px}
-  .icard.attack{border-color:var(--foe)} .icard.shield{border-color:var(--shield)} .icard.item{border-color:var(--amber)}
-  .isection{font-family:var(--dsp);font-size:12px;color:var(--soft);text-transform:uppercase;letter-spacing:.06em;align-self:flex-start;margin-top:4px}
-  .ieffects{width:100%;display:flex;flex-direction:column;gap:6px}
-  .ieff{display:flex;gap:9px;align-items:center;font-size:13px;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:8px 11px}
-  .ieff .k{font-size:17px;flex-shrink:0}
-  /* build tree: the card at the top, ingredients branching down to base elements */
-  .treewrap{width:100%;overflow-x:auto;padding:2px 0 6px}
-  .tree,.tree ul{display:flex;justify-content:center;list-style:none;margin:0;padding:0}
-  .tree ul{padding-top:16px;position:relative}
-  .tree li{position:relative;display:flex;flex-direction:column;align-items:center;padding:16px 5px 0}
-  .tree li::before,.tree li::after{content:"";position:absolute;top:0;width:50%;height:16px;border-top:2px solid var(--line)}
-  .tree li::before{right:50%} .tree li::after{left:50%;border-left:2px solid var(--line)}
-  .tree li:only-child::before,.tree li:only-child::after{display:none}
-  .tree li:only-child{padding-top:0}
-  .tree li:first-child::before,.tree li:last-child::after{border:0}
-  .tree li:last-child::before{border-right:2px solid var(--line)}
-  .tree ul::before{content:"";position:absolute;top:0;left:50%;height:16px;border-left:2px solid var(--line)}
-  .tree>li{padding-top:0}
-  .tnode{display:flex;flex-direction:column;align-items:center;gap:1px;width:60px;padding:6px 4px;border-radius:10px;border:1px solid var(--line);background:var(--panel2)}
-  .tnode[data-card]{cursor:pointer} .tnode[data-card]:hover{border-color:var(--accent)}
-  .tnode .tem{font-size:23px;line-height:1} .tnode .tnm{font-size:9px;font-weight:700;text-align:center;line-height:1.05}
-  .tnode.attack{border-color:var(--foe)} .tnode.shield{border-color:var(--shield)} .tnode.trap{border-color:var(--trap)} .tnode.base{border-style:dashed;opacity:.9}
-  .over .box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:26px;text-align:center;max-width:320px}
-  .over h2{font-family:var(--dsp);margin:0 0 8px;font-size:28px}
-  .chart{font-size:11px;color:var(--soft);text-align:center;margin-top:4px}
-  [hidden]{display:none!important}
-  .namemodal{position:fixed;inset:0;background:rgba(8,10,7,.88);display:flex;align-items:center;justify-content:center;padding:20px;z-index:26}
-  .nmbox{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;max-width:320px;width:100%;text-align:center;display:flex;flex-direction:column;gap:10px}
-  /* guided tutorial: coach bar + pulsing highlight */
-  #coach{position:fixed;left:0;right:0;bottom:0;z-index:22;background:var(--panel);border-top:2px solid var(--accent);
-    padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));display:flex;gap:12px;align-items:center;justify-content:space-between}
-  #coachtext{font-size:14px;line-height:1.45;flex:1} #coachtext b{color:var(--accent)}
-  #coachnext{background:var(--accent);color:#0e120a;border-color:transparent;white-space:nowrap}
-  .tut-on .wrap{padding-bottom:104px}
-  @keyframes tutpulse{0%,100%{box-shadow:0 0 0 0 rgba(84,180,131,.7)}50%{box-shadow:0 0 0 6px rgba(84,180,131,0)}}
-  .tut-hi{animation:tutpulse 1.15s infinite;border-color:var(--accent)!important}
+  #hitflash{position:fixed;inset:0;z-index:64;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 45%,transparent 42%,rgba(226,86,79,.5))} #hitflash.on{animation:hitflash .42s ease-out}
 
-  /* ---- compact layout so the whole duel fits on a portrait phone ---- */
+  /* ---- profile chip, settings, sheets ---- */
+  #profilechip{display:flex;align-items:center;gap:8px;padding:4px 10px 6px 5px;max-width:190px} #profilechip:hover{border-color:var(--accent)}
+  .pc-ava{font-size:26px;line-height:1} .pc-ava img{width:32px;height:32px;vertical-align:middle}
+  .pc-txt{display:flex;flex-direction:column;align-items:flex-start;line-height:1.2;min-width:0} .pc-name{font-size:13px;font-weight:700;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .pc-rank{font-size:11px;color:var(--soft)}
+  .setprof{display:flex;align-items:center;gap:12px;background:var(--panel2);padding:12px 14px 14px;margin-bottom:12px} .setava img{width:56px;height:56px;vertical-align:middle}
+  .setname{font-family:var(--dsp);font-size:20px;font-weight:600} .setrank{font-size:12px;color:var(--soft);margin-top:2px} .setcoins{font-size:14px;color:var(--amber);font-weight:700;margin-top:3px}
+  .setgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px} .sheet .setgrid button{padding:11px 8px 13px} .setwide{width:100%;margin-top:10px}
+  .over{position:fixed;inset:0;background:rgba(8,10,7,.86);display:none;align-items:center;justify-content:center;padding:20px;z-index:71}
+  .over .box{padding:26px;text-align:center;width:min(330px,100%)} .over h2{font-family:var(--dsp);margin:0 0 8px;font-size:32px}
+  #overgain{display:flex;gap:16px;justify-content:center;margin:14px 0 18px;font-size:17px;font-weight:700} #overgain .up{color:#7fdcaa} #overgain .down{color:#ff8a80} #overgain .gold{color:var(--amber)}
+  .sheet{position:fixed;inset:0;background:rgba(8,10,7,.86);display:flex;align-items:center;justify-content:center;padding:16px;z-index:25}
+  .sheetbox{max-width:460px;width:100%;max-height:88vh;overflow-y:auto;padding:16px}
+  .sheethead{display:flex;justify-content:space-between;align-items:center;margin:-16px -14px 10px;padding:12px 14px 10px;position:sticky;top:-16px;background:var(--panel);z-index:3} .sheethead b{font-family:var(--dsp);font-size:20px} .sheet .sheethead button{padding:6px 11px 8px}
+  .sheethead #sheetback{color:var(--accent)}
+  .sheet h3{font-family:var(--dsp);font-size:17px;margin:18px 0 8px}
+  .lawbox{background:var(--panel2);padding:10px 12px 12px;font-size:13px} .lawrow{display:flex;gap:8px;align-items:center;margin-top:5px;color:var(--soft)} .lawrow span{min-width:82px}
+  .bookgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:12px 8px;justify-items:center} .booktile{cursor:pointer;transition:transform .12s} .booktile:hover{transform:translateY(-3px)}
+  .bookcardwrap{display:flex;justify-content:center;margin:8px 0 22px}
+  .crow{display:flex;align-items:center;gap:8px;font-size:13px;padding:7px 6px;border-bottom:2px solid rgba(0,0,0,.22)} .crow .a{font-weight:600;flex:1}
+  .sheetnote{font-size:12.5px;color:var(--soft);margin:12px 0} .isection{font-family:var(--dsp);font-size:15px;margin-top:4px}
+  .treewrap{width:100%;overflow-x:auto;padding:6px 0} .tree,.tree ul{display:flex;justify-content:center;list-style:none;margin:0;padding:0} .tree ul{padding-top:16px;position:relative}
+  .tree li{position:relative;display:flex;flex-direction:column;align-items:center;padding:16px 5px 0}
+  .tree li::before,.tree li::after{content:"";position:absolute;top:0;width:50%;height:16px;border-top:2px solid var(--edge)} .tree li::before{right:50%} .tree li::after{left:50%;border-left:2px solid var(--edge)}
+  .tree li:first-child::before,.tree li:last-child::after{border:0} .tree li:last-child::before{border-right:2px solid var(--edge)}
+  .tree ul::before{content:"";position:absolute;top:0;left:50%;height:16px;border-left:2px solid var(--edge)} .tree>li{padding-top:0} .tree>li::before,.tree>li::after{display:none}
+  .tnode{display:flex;flex-direction:column;align-items:center;gap:3px;width:68px;padding:6px 4px 8px;background:var(--panel2)} .tnode[data-card]{cursor:pointer}
+  .tnode .tem{font-size:30px;line-height:1} .tnode .tnm{font-size:11px;font-weight:700;text-align:center;line-height:1.05}
+  .tnode.attack{border-color:var(--foe)} .tnode.shield{border-color:var(--shield)} .tnode.trap{border-color:var(--trap)} .tnode.spell{border-color:var(--spell)} .tnode.landscape{border-color:var(--land)}
+  [hidden]{display:none!important}
+  .namemodal{position:fixed;inset:0;background:rgba(8,10,7,.88);display:flex;align-items:center;justify-content:center;padding:20px;z-index:26} .nmbox{padding:22px;max-width:320px;width:100%;text-align:center;display:flex;flex-direction:column;gap:10px}
+
+  /* guided tutorial: coach bar + pulsing highlight */
+  #coach{position:fixed;left:0;right:0;bottom:0;z-index:22;background:var(--panel);border-top:3px solid var(--accent);padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));display:flex;gap:12px;align-items:center;justify-content:center}
+  #coachtext{font-size:15px;line-height:1.45;flex:1;max-width:620px} #coachtext b{color:#8ee0b4}
+  .tut-on .wrap{padding-bottom:112px}
+  @keyframes tutpulse{0%,100%{box-shadow:0 0 0 0 rgba(84,180,131,.8)}50%{box-shadow:0 0 0 7px rgba(84,180,131,0)}} .tut-hi{animation:tutpulse 1.15s infinite;outline:2px solid var(--accent);outline-offset:1px}
+
   @media (max-width:480px){
-    .wrap{padding:10px}
-    .arena{gap:8px}
-    .fighter{padding:8px 10px;border-radius:12px}
-    .hpwrap{height:11px;margin-top:5px}
-    .shields{min-height:22px;margin-top:6px;gap:4px}
-    .chip{padding:2px 7px;font-size:11px}
-    .log{height:58px;padding:6px 10px;font-size:12px}
-    .craft{padding:9px;border-radius:12px}
-    .bases{gap:6px}
-    .base{width:50px;height:50px;font-size:22px;border-radius:11px}
-    .base small{font-size:9px}
-    .combine{gap:8px;margin:8px 0 3px}
-    .slot{width:46px;height:46px;font-size:20px;border-radius:11px}
-    .op{font-size:18px}
-    .hint{font-size:11px;margin-top:5px}
-    .turnbar{padding:7px 10px;gap:8px}
-    .apdots{gap:3px}
-    .apdots span{width:14px;height:14px}
-    #ready{padding:7px 12px}
-    .hand{grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px}
-    .card{padding:6px 5px;border-radius:11px;gap:3px}
-    .card .em{font-size:22px}
-    .card .cn{font-size:11px}
-    .card .cd2{font-size:9px}
-    .card .playhint{font-size:9px}
-    .planstrip{min-height:26px;padding:6px 10px}
-    .board{padding:42px 7px 44px}
-    .zone{min-height:70px;gap:5px}
-    .setcard{width:46px;height:62px} .setcard.def{width:62px;height:46px}
-    .setcard .sc-art{font-size:23px}
-    .hpbadge .bbar{width:56px}
-    .cardback{width:36px;height:50px}
-    .tut-on .wrap{padding-bottom:96px}
-    #coach{padding:11px 13px calc(11px + env(safe-area-inset-bottom,0px))}
-    #coachtext{font-size:13px;line-height:1.35}
+    .wrap{padding:10px} .arena{gap:8px} .board{padding:8px;gap:6px} .board[data-terrain]{padding:28px 22px}
+    .zone{min-height:88px} .craftrow{gap:10px;flex-wrap:nowrap} .bases{gap:4px} .base{width:48px;height:54px;font-size:26px} .slot{width:42px;height:46px;font-size:26px} .combine{gap:4px} .op{font-size:16px}
+    .hand{gap:11px 10px} .mini{width:74px;height:102px} .m-art{font-size:46px} .bstat{font-size:10.5px}
   }
+  @media (max-width:365px){ .base{width:42px} .slot{width:36px} .craft{padding:8px 6px 9px} }
+  @media (prefers-reduced-motion:reduce){ .hero img,.board.hitshake,.bbar.low>div,.rainbow-text,.cardback,.setcard.back{animation:none!important} #hitflash{display:none} }
 /* ===== Pixel buttons (9-slice) =====================================
    Drop the btn-*.png files into public/img/, paste this block into the
    <style> of index.html (after the base `button{...}` rule).
@@ -566,6 +356,7 @@ button.px.lg{ --px:3; font-size:16px }
 
   <!-- LOBBY -->
   <div class="lobby" id="lobby">
+    <div class="hero" aria-hidden="true"><img class="h-sw" src="img/ui-swords.png" alt=""><img class="h-e fire" src="img/fire.png" alt=""><img class="h-e water" src="img/water.png" alt=""><img class="h-e earth" src="img/earth.png" alt=""><img class="h-e air" src="img/air.png" alt=""></div>
     <div id="authbox" style="display:flex;flex-direction:column;gap:8px;align-items:center">
       <div id="gsigninbtn"></div>
       <div id="signinnote" style="font-size:13px;color:var(--soft);text-align:center">Sign in with Google to play.</div>
@@ -573,11 +364,10 @@ button.px.lg{ --px:3; font-size:16px }
     <div id="menu" hidden style="display:flex;flex-direction:column;gap:14px">
       <button class="px pri lg" id="quick">⚔️ Find match</button>
       <button class="px" id="bot" style="font-size:14px">🤖 Play vs Bot</button>
-      <div style="text-align:center;color:var(--soft);font-size:12px">— or play a specific friend —</div>
-      <div><label for="room">Room code</label><input id="room" maxlength="6" placeholder="you will see your code here" style="text-transform:uppercase"></div>
-      <div class="row">
-        <button class="px" id="create">Create room</button>
-        <button class="px" id="joinbtn">Join room</button>
+      <div class="friend">
+        <label for="room">Play a friend</label>
+        <div class="row"><input id="room" maxlength="6" placeholder="Room code" autocomplete="off" style="text-transform:uppercase">
+          <button class="px" id="joinbtn">Join</button><button class="px" id="create">Create</button></div>
       </div>
       <div class="status" id="status"></div>
       <div class="invite" id="invite" hidden>
@@ -586,9 +376,11 @@ button.px.lg{ --px:3; font-size:16px }
       </div>
       <button class="px danger" id="cancelsearch" hidden>✕ Cancel / Back</button>
     </div>
-    <button class="px" id="lb">🏆 Arena Leaderboard</button>
-    <button class="px" id="book">📖 Recipe Book — all recipes &amp; counters</button>
-    <button class="px" id="howto">❔ How to play</button>
+    <div class="tiles">
+      <button class="px tile" id="book"><span class="ti">📖</span>Recipes</button>
+      <button class="px tile" id="lb"><span class="ti">🏆</span>Ranking</button>
+      <button class="px tile" id="howto"><span class="ti">❔</span>How to play</button>
+    </div>
     <div class="menufoot"><span id="verlabel"></span> · <a id="feedback">💬 Feedback &amp; bugs</a></div>
   </div>
 
@@ -597,47 +389,40 @@ button.px.lg{ --px:3; font-size:16px }
     <!-- one big Yu-Gi-Oh-style board: corner HP badges, foe's set cards up top, yours at the bottom -->
     <div class="board" id="field">
       <div class="hpbadge foe" id="foebadge">
-        <span class="bname" id="foename">Opponent</span>
-        <span class="bhpnum" id="foehp">30</span>
-        <div class="bbar"><div id="foebar" style="width:100%"></div></div>
-        <span class="bshields" id="foeshields">Shields: 0</span>
+        <span class="ava" id="foeava"></span>
+        <div class="bmid"><div class="bline"><span class="bname" id="foename">Opponent</span><span id="foecharge"></span><span class="bstat" id="foestatus"></span></div>
+          <div class="bbar"><div id="foebar" style="width:100%"></div></div></div>
+        <span class="bhpnum" id="foehp"></span>
       </div>
-
       <div class="zone foe" id="fieldfoe"></div>
-      <div class="clash" id="clash"><span id="clashmsg">⚔️ THE FIELD</span></div>
-      <div id="terrain" hidden></div>
+      <div class="clash" id="clashrow"><span id="clash"></span><span id="terrain" hidden></span></div>
       <div class="zone me" id="fieldme"></div>
-
       <div class="hpbadge me" id="mybadge">
-        <span class="bname" id="myname">You</span>
-        <span class="bhpnum" id="myhp">30</span>
-        <div class="bbar"><div id="mybar" style="width:100%"></div></div>
-        <span class="bshields" id="myshields"></span>
+        <span class="ava" id="myava"></span>
+        <div class="bmid"><div class="bline"><span class="bname" id="myname">You</span><span id="mycharge"></span></div>
+          <div class="bbar"><div id="mybar" style="width:100%"></div></div></div>
+        <span class="bhpnum" id="myhp"></span>
       </div>
-      <div class="lockwarn" id="lockwarn"></div>
     </div>
 
     <div class="turnbar" id="turnbar">
-      <span id="roundmsg">Round 1</span>
-      <span id="timer"></span>
-      <span class="apdots" id="apdots"></span>
+      <div class="rinfo"><span id="roundmsg">Round 1</span> <span id="timer"></span><div id="roundnote"></div></div>
+      <span class="apdots" id="apdots" title="Mana left this round"></span>
       <button id="ready" class="px pri">Ready</button>
     </div>
 
     <div class="craft" id="craft">
-      <div class="bases" id="bases"></div>
-      <div class="combine">
-        <div class="slot" id="s0"></div><span class="op">+</span><div class="slot" id="s1"></div>
-        <button id="undo" hidden title="Undo the last combine">↩ Undo</button>
+      <div class="craftrow">
+        <div class="bases" id="bases"></div>
+        <div class="combine"><div class="slot" id="s0"></div><span class="op">+</span><div class="slot" id="s1"></div></div>
       </div>
-      <div class="hint" id="hint">Tap two elements to craft (1 AP). Drag a card up into the field to play it (1 AP).</div>
+      <div class="hintrow"><div class="hint" id="hint"></div><button id="undo" hidden title="Undo the last combine">↩ Undo</button></div>
     </div>
 
     <div class="hand" id="hand"></div>
   </div>
 </div>
 
-<div class="reveal" id="reveal"></div>
 <div id="hitflash"></div>
 
 <div class="sheet" id="sheet" hidden>
@@ -667,7 +452,8 @@ button.px.lg{ --px:3; font-size:16px }
 
 <div class="over" id="over"><div class="box">
   <h2 id="overtitle">—</h2>
-  <p id="oversub" style="color:var(--soft)"></p>
+  <p id="oversub" style="color:var(--soft);margin:0"></p>
+  <div id="overgain"></div>
   <div style="display:flex;gap:8px;justify-content:center;margin-top:6px">
     <button id="rematch" class="px pri">Rematch</button>
     <button id="tomenu" class="px">Back to menu</button>
@@ -676,47 +462,14 @@ button.px.lg{ --px:3; font-size:16px }
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Spline+Sans:wght@400;600;700&display=swap">
 
+<script src="rules.js"></script>
 <script>
-// ---- card definitions (mirror server ATTACKS for the offense numbers) ----
+// ---- card definitions ----
 const BASE = { fire:"🔥", water:"💧", earth:"🌍", air:"💨" };
-const ELNAME = { fire:"Fire", water:"Water", earth:"Earth", air:"Air" };
-// THE LAW OF ELEMENTS (see DESIGN.md): a recipe's shape decides the type.
-//   X+X = Defense · X+Y = Attack · X+X+X = Landscape · X+X+Y = Spell · X+Y+Z = Trap.
-// Mirrors the authoritative tables in server.js.
-const CARDS = {
-  // ── Attacks — mixed pairs (dual-element). A defense sharing EITHER element blocks it. ──
-  scald:    {em:"♨️", name:"Scald",     kind:"attack", el:["fire","water"], dmg:6, recipe:["fire","water"],  info:"Fire/Water · 6 dmg · blocked by a Fire or Water defense"},
-  storm:    {em:"⛈️", name:"Storm",     kind:"attack", el:["water","air"],  dmg:6, recipe:["water","air"],   info:"Water/Air · 6 dmg · blocked by a Water or Air defense"},
-  sandstorm:{em:"🌫️", name:"Sandstorm", kind:"attack", el:["earth","air"],  dmg:6, recipe:["earth","air"],   info:"Earth/Air · 6 dmg · blocked by an Earth or Air defense"},
-  mudslide: {em:"🏞️", name:"Mudslide",  kind:"attack", el:["water","earth"],dmg:7, recipe:["water","earth"], info:"Water/Earth · 7 dmg · blocked by a Water or Earth defense"},
-  wildfire: {em:"🔥", name:"Wildfire",  kind:"attack", el:["fire","air"],   dmg:7, recipe:["fire","air"],    info:"Fire/Air · 7 dmg · blocked by a Fire or Air defense"},
-  meteor:   {em:"☄️", name:"Meteor",    kind:"attack", el:["fire","earth"], dmg:9, recipe:["fire","earth"],  info:"Fire/Earth · 9 dmg · blocked by a Fire or Earth defense"},
-  // ── Defenses — matching pairs. Block any attack sharing the element; a block charges you +2 mana. ──
-  firewall:   {em:"🧱", name:"Firewall",    kind:"shield", el:["fire"],  block:true, recipe:["fire","fire"],   info:"Fire defense · blocks any Fire attack · +2 mana when it blocks"},
-  ward:       {em:"🛡️", name:"Ward",        kind:"shield", el:["water"], block:true, recipe:["water","water"], info:"Water defense · blocks any Water attack · +2 mana when it blocks"},
-  bulwark:    {em:"⛰️", name:"Bulwark",     kind:"shield", el:["earth"], block:true, recipe:["earth","earth"], info:"Earth defense · blocks any Earth attack · +2 mana when it blocks"},
-  galebarrier:{em:"🌬️", name:"Gale Barrier",kind:"shield", el:["air"],   block:true, recipe:["air","air"],     info:"Air defense · blocks any Air attack · +2 mana when it blocks"},
-  // ── Spells — a defense + a catalyst. Resolve instantly, don't persist. ──
-  renewal:{em:"🌿", name:"Renewal",    kind:"spell", el:["water"], heal:6,                 recipe:["ward","earth"],       info:"Heal 6"},
-  ember:  {em:"🔥", name:"Ember Rite",  kind:"spell", el:["fire"],  empower:"fire",  amt:2, recipe:["firewall","air"],     info:"Your next Fire attack +2 damage"},
-  tide:   {em:"💧", name:"Tide Charm",  kind:"spell", el:["water"], empower:"water", amt:2, recipe:["ward","air"],         info:"Your next Water attack +2 damage"},
-  stone:  {em:"🪨", name:"Stone Rite",  kind:"spell", el:["earth"], empower:"earth", amt:2, recipe:["bulwark","fire"],     info:"Your next Earth attack +2 damage"},
-  wind:   {em:"🍃", name:"Wind Rite",   kind:"spell", el:["air"],   empower:"air",   amt:2, recipe:["galebarrier","fire"], info:"Your next Air attack +2 damage"},
-  siphon: {em:"🩸", name:"Siphon",      kind:"spell", el:["fire"],  burn:2,                 recipe:["firewall","water"],   info:"Burn 2 of the enemy's banked mana"},
-  // ── Landscapes — a pure triple. One shared terrain slot; +1 to ALL damage of its element. ──
-  volcano:  {em:"🌋", name:"Volcano",   kind:"landscape", el:["fire"],  terrain:"fire",  recipe:["firewall","fire"],   info:"Terrain: ALL Fire damage +1 (both players) until replaced"},
-  ocean:    {em:"🌊", name:"Ocean",     kind:"landscape", el:["water"], terrain:"water", recipe:["ward","water"],      info:"Terrain: ALL Water damage +1 (both players) until replaced"},
-  highlands:{em:"🏔️", name:"Highlands", kind:"landscape", el:["earth"], terrain:"earth", recipe:["bulwark","earth"],   info:"Terrain: ALL Earth damage +1 (both players) until replaced"},
-  tempest:  {em:"🌪️", name:"Tempest",   kind:"landscape", el:["air"],   terrain:"air",   recipe:["galebarrier","air"], info:"Terrain: ALL Air damage +1 (both players) until replaced"},
-  // ── Traps — three different elements. Set face-down; spring only when their condition is met. ──
-  riptide:     {em:"🫧", name:"Riptide",      kind:"trap", el:["water","earth","air"], trap:{retaliate:5},        cond:"enemy plays an expensive attack", recipe:["mudslide","air"], info:"If the enemy plays an expensive (cost-3) attack → 5 back"},
-  backdraft:   {em:"💥", name:"Backdraft",    kind:"trap", el:["fire","earth","air"],  trap:{retaliate:6},        cond:"enemy heals",                     recipe:["meteor","air"],   info:"If the enemy heals this round → 6 back"},
-  tempestsnare:{em:"🕸️", name:"Tempest Snare",kind:"trap", el:["fire","water","air"],  trap:{retaliate:6},        cond:"your HP drops below 12",          recipe:["scald","air"],    info:"If your HP is below 12 at resolve → 6 back"},
-  quicksand:   {em:"🕳️", name:"Quicksand",    kind:"trap", el:["fire","water","earth"],trap:{retaliate:3,burn:2}, cond:"enemy banks 3+ mana",             recipe:["scald","earth"],  info:"If the enemy banks 3+ mana → 3 back + burn 2 mana"},
-};
-const PLAYABLE = (k) => k === "attack" || k === "shield" || k === "trap" || k === "spell" || k === "landscape";
-const RECIPE = {}; // "a+b" -> cardId
-for (const [id,c] of Object.entries(CARDS)) RECIPE[c.recipe.slice().sort().join("+")] = id;
+// every card, number and rule text comes from rules.js — the same file the server plays by
+const { CARDS, COND, combine: combineOf, START_HP, BLOCK_MANA, LAND_BONUS, MAX_SHIELDS, MAX_TRAPS } = RULES;
+const ELNAME = RULES.NAME;
+const LAND_CARD = Object.fromEntries(Object.entries(CARDS).filter(([, c]) => c.terrain).map(([id, c]) => [c.terrain, id]));
 const EMO = (id) => BASE[id] || (CARDS[id] && CARDS[id].em) || "?";
 // Each element/card tries a pixel-art image at img/<id>.png; if the file isn't there it falls back to
 // its emoji. So art is managed purely by dropping/renaming PNGs in public/img/ — no code change needed.
@@ -835,12 +588,34 @@ function openSocket(firstMsg){
   ws.onerror = () => { try { ws.close(); } catch(e){} };
   ws.onmessage = (ev) => { try { handle(JSON.parse(ev.data)); } catch(e){ console.error(e); } };
 }
-// the connection dropped unexpectedly (lost network, or the server redeployed). No mid-match rejoin, so route out cleanly.
+// The connection dropped unexpectedly. Mid-match the server holds our seat for a while, so keep trying to get back in.
+let seatKey = null, resuming = false;
+const inMatch = () => $("arena").style.display !== "none" && !tutorialMode && $("over").style.display !== "flex";
 function onSocketDrop(){
   $("status").textContent = "Disconnected.";
-  const inMatch = $("arena").style.display !== "none" && !tutorialMode;
-  if (inMatch){ connToast("⚠️ Connection lost — the match ended.", true); }
-  else { $("cancelsearch").hidden = true; $("invite").hidden = true; connToast("⚠️ Connection lost.", false); }
+  if (inMatch() && seatKey){ if (!resuming){ resuming = true; clearInterval(timerInt); tryResume(Date.now() + 22000); } return; }
+  $("cancelsearch").hidden = true; $("invite").hidden = true;
+  if (inMatch()) connToast("Connection lost. The match ended.", true); else connToast("Connection lost.", false);
+}
+function tryResume(until){
+  connToast("Connection lost. Reconnecting…", true);
+  const sock = new WebSocket(location.origin.replace(/^http/,"ws")); let settled = false;
+  const retry = () => {
+    if (settled) return; settled = true; sock.onclose = sock.onerror = null; try { sock.close(); } catch(e){}
+    if (!resuming) return; // the player went back to the menu
+    if (Date.now() > until){ resuming = false; seatKey = null; connToast("Connection lost. The match ended.", true); }
+    else setTimeout(() => { if (resuming) tryResume(until); }, 1500);
+  };
+  sock.onclose = sock.onerror = retry; const giveUp = setTimeout(retry, 5000);
+  sock.onopen = () => sock.send(JSON.stringify({ type: "resume", key: seatKey }));
+  sock.onmessage = (ev) => { // first answer: we're back (or the match is gone)
+    settled = true; clearTimeout(giveUp); if (!resuming){ sock.close(); return; }
+    resuming = false; ws = sock;
+    ws.onclose = () => onSocketDrop(); ws.onerror = () => { try { ws.close(); } catch(e){} };
+    ws.onmessage = (e2) => { try { handle(JSON.parse(e2.data)); } catch(e){ console.error(e); } };
+    const t = $("conntoast"); if (t) t.remove();
+    handle(JSON.parse(ev.data));
+  };
 }
 function connToast(msg, backBtn){
   const old = $("conntoast"); if (old) old.remove();
@@ -850,10 +625,12 @@ function connToast(msg, backBtn){
   t.appendChild(b); document.body.appendChild(t);
   if (!backBtn) setTimeout(() => { if ($("conntoast") === t) t.remove(); }, 6000);
 }
-const pid = () => profile ? profile.id : null;
-function connect(room){ if (!profile) return; quick = false; lastMode = "room"; lastRoom = room; openSocket((name)=>({ type:"join", room, name, playerId: pid() })); showInvite(room); $("cancelsearch").hidden = false; }
-function quickmatch(){ if (!profile) return; quick = true; lastMode = "quick"; $("invite").hidden = true; openSocket((name)=>({ type:"quickmatch", name, playerId: pid() })); $("cancelsearch").hidden = false; }
-function botmatch(){ if (!profile) return; quick = true; lastMode = "bot"; $("invite").hidden = true; openSocket((name)=>({ type:"botmatch", name, playerId: pid() })); $("cancelsearch").hidden = false; }
+// the server signs a session at login; matches use it instead of trusting whatever id the browser claims
+let session = null; try { session = localStorage.getItem("duel.session"); } catch(e){}
+function keepSession(tok){ if (!tok) return; session = tok; try { localStorage.setItem("duel.session", tok); } catch(e){} }
+function connect(room){ if (!profile) return; quick = false; lastMode = "room"; lastRoom = room; openSocket((name)=>({ type:"join", room, name, session })); showInvite(room); $("cancelsearch").hidden = false; }
+function quickmatch(){ if (!profile) return; quick = true; lastMode = "quick"; $("invite").hidden = true; openSocket((name)=>({ type:"quickmatch", name, session })); $("cancelsearch").hidden = false; }
+function botmatch(){ if (!profile) return; quick = true; lastMode = "bot"; $("invite").hidden = true; openSocket((name)=>({ type:"botmatch", name, session })); $("cancelsearch").hidden = false; }
 // leave the matchmaking queue / created room before a match starts, back to the menu
 function cancelSearch(){
   if (ws){ ws.onclose = null; try { ws.close(); } catch(e){} } // silent close -> server drops us from waiting/room
@@ -885,7 +662,7 @@ $("joinbtn").onclick = () => {
 // ---- Google sign-in (persistent) + profile; the guided tutorial runs after first login ----
 let lastIdToken = null, tokenWaiters = [];
 try { lastIdToken = localStorage.getItem("duel.idtoken") || null; } catch(e){} // reuse the last token across a reload (server re-checks it; a stale one triggers a silent refresh)
-setTimeout(() => { try { const c = JSON.parse(localStorage.getItem("duel.profile")); if (c && c.id) setProfile(c); } catch(e){} }, 0); // restore session (after consts init)
+setTimeout(() => { try { const c = JSON.parse(localStorage.getItem("duel.profile")); if (c && c.id){ setProfile(c); setTimeout(syncProgress, 1500); } } catch(e){} }, 0); // restore session (after consts init)
 fetch("/config").then((r) => r.json()).then((cfg) => {
   if (!cfg.googleClientId){ if (!profile) $("signinnote").textContent = "⚠ Sign-in isn't set up on this server yet."; return; }
   const s = document.createElement("script");
@@ -945,6 +722,7 @@ function submitAuth(name){
     method: "POST", headers: { "content-type": "application/json" },
     body: JSON.stringify({ idToken: lastIdToken, name, discovered: [...discovered] }),
   }).then((r) => r.json()).then((d) => {
+    keepSession(d.session);
     if (d.needsName){ showNameModal(d.suggestedName, d.nameTaken); } // first login / name taken -> pick a (unique) name
     else if (d.profile){ $("namemodal").hidden = true; setProfile(d.profile); maybeStartTutorial(); }
     else { $("signinnote").textContent = "Sign-in failed — try again."; $("pnamesave").disabled = false; }
@@ -958,7 +736,7 @@ function syncProgress(){ // push discovered + tutorial flag to the DB, pull back
     if (!token) return;
     fetch("/auth", { method: "POST", headers: { "content-type": "application/json" },
       body: JSON.stringify({ idToken: token, tutorialDone: profile.tutorialDone, discovered: [...discovered] }) })
-      .then((r) => r.json()).then((d) => { if (d.profile){ profile = d.profile; cacheProfile(); refreshProfileBox(); applySkin(); } }).catch(() => {});
+      .then((r) => r.json()).then((d) => { keepSession(d.session); if (d.profile){ profile = d.profile; cacheProfile(); refreshProfileBox(); applySkin(); } }).catch(() => {});
   });
 }
 function showNameModal(suggested, taken){
@@ -1023,7 +801,7 @@ const ICONS = {
   archmage:{ name:"Archmage", price:25, em:"🧙" },
 };
 const iconEm = (id) => (ICONS[id] || ICONS.default).em;
-const iconGlyph = (id) => artOr(`img/icon-${id}.png`, iconEm(id), "avicon");   // profile avatar
+const iconGlyph = (id) => id === "bot" ? artOr("img/ui-bot.png", "🤖", "avicon") : artOr(`img/icon-${id}.png`, iconEm(id), "avicon");   // profile avatar
 const tierGlyph = (t)  => artOr(`img/tier-${t.id}.png`, t.em, "tierbadge");    // rank badge
 // name colours (rainbow is an animated gradient handled via a CSS class)
 const NAME_COLORS = {
@@ -1074,8 +852,8 @@ function refreshProfileBox(){
 }
 function doSignout(){
   try { google.accounts.id.disableAutoSelect(); } catch(e){}
-  try { localStorage.removeItem("duel.profile"); localStorage.removeItem("duel.idtoken"); } catch(e){}
-  profile = null; lastIdToken = null;
+  try { localStorage.removeItem("duel.profile"); localStorage.removeItem("duel.idtoken"); localStorage.removeItem("duel.session"); } catch(e){}
+  profile = null; lastIdToken = null; session = null;
   $("sheet").hidden = true;
   $("menu").hidden = true;
   $("profilechip").hidden = true;
@@ -1087,53 +865,56 @@ function doSignout(){
 function handle(m){
   if (m.type === "full")    return $("status").textContent = "That room is full.";
   if (m.type === "searching") $("status").innerHTML = artText("🔎 Searching for an opponent…");
-  if (m.type === "joined")  { myslot = m.slot; if (quick) $("roomtag").textContent = "Matched"; else showInvite(m.code); }
+  if (m.type === "joined")  { myslot = m.slot; seatKey = m.key; if (quick) $("roomtag").textContent = "Matched"; else showInvite(m.code); }
   if (m.type === "waiting") $("status").innerHTML = quick ? artText("🔎 Searching for an opponent…") : "Waiting for your friend to join…";
-  if (m.type === "left")    { $("forfeit").hidden = true; $("overtitle").textContent = "Opponent left"; $("oversub").textContent=""; $("over").style.display="flex"; }
-  if (m.type === "start")   { $("over").style.display = "none"; inv = {}; enterArena(); newRound(m); }
+  if (m.type === "start")   { $("over").style.display = "none"; enterArena(); newRound(m); }
   if (m.type === "round")   { if (animating) pendingRound = m; else newRound(m); }
   if (m.type === "resolve") { startReveal(m); }
-  if (m.type === "over")    { if (animating) pendingOver = m; else showOver(m); }
-  if (m.type === "foeField"){ foeKinds = m.kinds || []; foeStaged = foeKinds.length; foeLocked = false; renderFoeField(); } // opponent set/recalled a card — live, oriented backs
-  if (m.type === "oppReady"){ foeKinds = m.kinds || []; foeStaged = foeKinds.length; foeLocked = true; renderFoeField(); }        // opponent locked in
-  if (m.type === "unreadyOk"){ locked = false; updateUI(); sendFieldCount(); } // our lock-in was retracted — reopen planning
+  if (m.type === "over")    { seatKey = null; if (animating) pendingOver = m; else showOver(m); }
+  if (m.type === "resumed") { if (m.wait){ applyPlayers(m.players); locked = true; updateUI(); } else newRound(m); }
+  if (m.type === "gone")    { seatKey = null; connToast("The match ended while you were away.", true); }
+  if (m.type === "foeDrop") { foeAway = true; renderFoeField(); }
+  if (m.type === "foeBack") { foeAway = false; renderFoeField(); }
+  if (m.type === "foeField"){ foeKinds = m.kinds || []; foeLocked = false; renderFoeField(); } // opponent set/recalled a card — live, oriented backs
+  if (m.type === "oppReady"){ foeKinds = m.kinds || []; foeLocked = true; renderFoeField(); }  // opponent locked in
+  if (m.type === "unreadyOk"){ locked = false; updateUI(); sendFieldCount(); startTimer(Math.max(1, Math.round((deadline - Date.now()) / 1000))); } // reopen planning
 }
 function showOver(m){
   $("forfeit").hidden = true;
-  const meName = profile ? profile.name : "";
-  const draw = m.winner === null, won = m.winner === meName;
+  const draw = m.result === "draw", won = m.result === "win", foe = esc(foeName);
   $("overtitle").innerHTML = artText(draw ? "⚖️ Draw" : won ? "🏆 Victory" : "☠️ Defeated");
-  $("oversub").innerHTML = draw ? "You both fell in the same round."
-    : won ? (m.forfeit ? "Your opponent forfeited." : "You crushed them.")
-    : (m.forfeit ? "You forfeited." : esc(m.winner) + " won.");
+  $("oversub").innerHTML = draw ? "You both fell, dead even."
+    : m.why === "forfeit" ? (won ? `${foe} forfeited.` : "You forfeited.")
+    : m.why === "left" ? (won ? `${foe} left the match.` : "You left the match.")
+    : m.why === "overkill" ? (won ? "You both fell, but you took less overkill." : "You both fell, but you took more overkill.")
+    : won ? `You beat ${foe}.` : `${foe} won.`;
+  const gains = [];
+  if (profile && m.rating){ // authoritative ranked result from the server
+    profile.rating = m.rating.rating;
+    gains.push(`<span class="${m.rating.delta >= 0 ? "up" : "down"}">${tierGlyph(tierOf(m.rating.rating))} ${m.rating.delta >= 0 ? "+" : "−"}${Math.abs(m.rating.delta)} rating</span>`);
+  }
+  if (profile && m.coins){ profile.coins = m.coins.total; gains.push(`<span class="gold">${ui("🪙")} +${m.coins.amount}</span>`); }
+  $("overgain").innerHTML = gains.join("");
   $("over").style.display = "flex";
-  if (profile && m.newRatings && m.newRatings[profile.id]){ // authoritative ranked result from the server
-    const nr = m.newRatings[profile.id];
-    profile.rating = nr.rating;
-    if (won) profile.wins = (profile.wins||0)+1; else if (!draw) profile.losses = (profile.losses||0)+1;
-    $("oversub").innerHTML += `  (${nr.delta >= 0 ? "+" : ""}${nr.delta} → ${nr.rating})`;
-    refreshProfileBox();
-  }
-  if (profile && m.coins && m.coins.id === profile.id){ // coins earned for the win (server-authoritative)
-    profile.coins = m.coins.total;
-    $("oversub").innerHTML += `  · ${ui("🪙")} +${m.coins.amount}`;
-    refreshProfileBox();
-  }
+  refreshProfileBox();
   syncProgress(); // save discovered recipes to the DB and refresh from the authoritative profile
 }
 function rematch(){
   $("over").style.display = "none";
   inv = {}; plan = []; locked = false;
   const name = profile ? profile.name : "Player";
-  const first = lastMode === "bot"   ? { type: "botmatch", name, playerId: pid() }
-              : lastMode === "quick" ? { type: "quickmatch", name, playerId: pid() }
-              :                        { type: "join", room: lastRoom, name, playerId: pid() };
+  const first = lastMode === "bot"   ? { type: "botmatch", name, session }
+              : lastMode === "quick" ? { type: "quickmatch", name, session }
+              :                        { type: "join", room: lastRoom, name, session };
   if (lastMode === "room"){ quick = false; showInvite(lastRoom); } else { quick = true; }
   if (ws && ws.readyState === 1) ws.send(JSON.stringify(first));
   else openSocket(() => first);
 }
 function backToMenu(){
-  if (ws){ ws.onclose = null; try { ws.close(); } catch(e){} } // silent close, no "Disconnected" flash
+  resuming = false; seatKey = null;
+  if (ws){ ws.onclose = null; try { ws.send(JSON.stringify({ type: "leave" })); ws.close(); } catch(e){} } // silent close, no "Disconnected" flash
+  const ct = $("conntoast"); if (ct) ct.remove();
+  clearInterval(timerInt); animating = false; revealRun++; pendingRound = pendingOver = null; hideShowcase();
   $("over").style.display = "none";
   $("arena").style.display = "none";
   $("lobby").style.display = "flex";
@@ -1146,15 +927,13 @@ function backToMenu(){
 $("rematch").onclick = rematch;
 $("tomenu").onclick = backToMenu;
 function enterArena(){ $("lobby").style.display="none"; $("arena").style.display="flex"; $("cancelsearch").hidden = true; $("forfeit").hidden = false; $("profilechip").hidden = true; if ($("onlinebadge")) $("onlinebadge").hidden = true; }
-function addLog(t){ const l=$("log"); if(!l) return; const d=document.createElement("div"); d.textContent=t; l.prepend(d); }
 
 // ---- round / plan state ----
-let round = 0, apBudget = 0, apSpent = 0, plan = [], locked = false, myDisabled = new Set();
-let craftLog = []; // stack of this round's crafts {id, need} so the last combine can be undone
+let round = 0, apBudget = 0, apSpent = 0, plan = [], locked = false, deadline = 0, foeAway = false, fatigueNow = 0, myEmpower = {}, terrainNow = null;
+let craftLog = []; // this round's crafts {id, need, pair}: sent to the server with the plan, and lets the last one be undone
 let manaBase = 2, manaCarried = 0, manaNextCap = 0, manaBonus = 0; // this round's base, banked, bankable-forward, and card-granted bonus mana
-let animating = false, pendingRound = null, pendingOver = null, shownHp = [30,30], foeName = "Opponent", foeBack = "default", foeSkin = "default";
-let foeStaged = 0;      // how many cards the opponent has set this round (updates live)
-let foeKinds = [];      // the KIND of each (attack/shield/trap) so we can orient the face-down backs — never the identity
+let animating = false, pendingRound = null, pendingOver = null, shownHp = [START_HP, START_HP], foeName = "Opponent", foeBack = "default", foeSkin = "default";
+let foeKinds = [];      // "shield" (lies sideways) or "card" for each card the opponent set this round — never what it is
 let foeLocked = false;  // has the opponent hit Ready (committed) this round?
 let mySet = [];         // my persistent set cards (shield + trap ids) that stay on the board until used
 let foeSetKinds = [];   // the foe's persistent set cards, kinds only (shown as anonymous oriented backs)
@@ -1163,74 +942,78 @@ const canAct = () => !locked && apLeft() > 0;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function newRound(m){
-  round = m.round; apBudget = m.ap; apSpent = 0; plan = []; craftLog = []; locked = false; foeStaged = 0; foeKinds = []; foeLocked = false;
+  round = m.round; apBudget = m.ap; apSpent = 0; plan = []; craftLog = []; locked = !!m.ready; foeKinds = []; foeLocked = false; foeAway = false;
+  inv = Object.assign({}, m.inv); fatigueNow = m.fatigue || 0; deadline = Date.now() + (m.seconds || 30) * 1000;
   manaBase = m.base != null ? m.base : apBudget; manaCarried = m.carried || 0; manaNextCap = m.nextCap || 0; manaBonus = m.bonus || 0;
   applyPlayers(m.players);
   slots = [null,null]; renderSlots();
-  $("hint").innerHTML = manaNextCap > 0
-    ? `Tap 2 to craft · drag up to play · hold to inspect. <b style="color:var(--shield)">Leftover mana banks next round (max ${manaNextCap} ${manaIcon()}).</b>`
-    : `Tap 2 to craft · drag a card up to play · hold a card to inspect.`;
+  setHint(manaNextCap > 0 ? `Tap two to combine, drag up to play. <b style="color:var(--shield)">You can bank 1 ${manaIcon()} this round.</b>`
+    : "Tap two to combine, drag a card up to play, hold to inspect.");
   updateUI();
   startTimer(m.seconds);
 }
+function setHint(html, bad){ const h = $("hint"); h.innerHTML = html; h.classList.toggle("bad", !!bad); if (bad) flash(); }
 function fighterLabel(p, you){
-  const ic = `${iconGlyph(p.icon || "default")} `, nm = p.name;
-  if (p.rating == null) return ic + nameHTML(nm, p.nameColor, null) + (you ? " (you)" : "");
+  const ic = "", nm = p.name;
+  if (p.rating == null) return ic + nameHTML(nm, p.nameColor, null) + "";
   const t = tierOf(p.rating);
   const title = p.title && TITLES[p.title] ? ` <span style="color:${titleColor(p.title, t.color)}">${TITLES[p.title]}</span>` : "";
-  return `${ic}${nameHTML(nm, p.nameColor, t.color)}${you ? " (you)" : ""} <span style="font-size:11px;color:${t.color}">${tierGlyph(t)}</span><span style="font-size:11px">${title}</span>`;
+  return `${ic}${nameHTML(nm, p.nameColor, t.color)}<span style="font-size:11px;color:${t.color}">${tierGlyph(t)}</span><span style="font-size:11px">${title}</span>`;
 }
 function applyPlayers(players){
   const me = players[myslot], foe = players[1-myslot];
   $("myname").innerHTML = fighterLabel(me, true); $("foename").innerHTML = fighterLabel(foe, false);
-  $("myhp").textContent = me.hp; $("foehp").textContent = foe.hp;
-  $("mybar").style.width = (me.hp/30*100)+"%"; $("foebar").style.width = (foe.hp/30*100)+"%";
-  // persistent set cards (shields + traps) live on the board now, not as badge chips
-  const setCount = (me.shields||[]).length + (me.traps||[]).length;
-  $("myshields").textContent = setCount ? `🂠 ${setCount} set` : "";
-  $("foeshields").textContent = ((foe.shields||[]).length + (foe.traps||[]).length) ? `🂠 ${(foe.shields||[]).length + (foe.traps||[]).length} set` : "";
+  $("myava").innerHTML = iconGlyph(me.icon || "default"); $("foeava").innerHTML = iconGlyph(foe.icon || "default");
+  setHp("my", me.hp); setHp("foe", foe.hp);
   mySet = [...(me.shields||[]), ...(me.traps||[])];
   foeSetKinds = [...Array((foe.shields||[]).length).fill("shield"), ...Array((foe.traps||[]).length).fill("trap")];
-  // pending "next X attack +N" rite buffs (your own, shown where the old disable warning was)
-  const emp = me.empower || {}, empKeys = Object.keys(emp).filter((k) => emp[k] > 0);
-  $("lockwarn").innerHTML = empKeys.length ? `<span style="color:var(--spell)">✨ ${empKeys.map((k) => `+${emp[k]} ${glyph(k)}`).join(" ")} charged</span>` : "";
+  myEmpower = me.empower || {}; // charged rites sit next to the name they belong to (both players can see them)
+  $("mycharge").innerHTML = chargeHTML(me.empower); $("foecharge").innerHTML = chargeHTML(foe.empower);
   setTerrain(me.landscape || null, me.landscapeCard || null);   // shared terrain (same for both players)
   shownHp = [players[0].hp, players[1].hp];
   foeName = foe.name; foeBack = foe.back || "default"; foeSkin = foe.skin || "default";
 }
 // the shared terrain banner — reflects the one active landscape (or hides when there is none)
+const chargeHTML = (emp) => Object.entries(emp || {}).filter(([, n]) => n > 0).map(([k, n]) => `<span class="charge">${glyph(k)}+${n}</span>`).join("");
+function setHp(side, hp){
+  $(side + "hp").textContent = hp; const b = $(side + "bar"); b.style.width = (hp / START_HP * 100) + "%";
+  b.parentNode.classList.toggle("low", hp > 0 && hp < RULES.LOW_HP);
+}
 function setTerrain(element, card){
   const t = $("terrain"), board = $("field");
   // theme the whole board around the active landscape (colour + drop-in field-<element>.png frame)
   if (board){ if (element) board.dataset.terrain = element; else board.removeAttribute("data-terrain"); }
-  if (!t) return;
+  terrainNow = element || null;
   if (!element){ t.hidden = true; t.innerHTML = ""; return; }
   const nm = (card && CARDS[card]) ? CARDS[card].name : (ELNAME[element] + " terrain");
   t.hidden = false;
   t.dataset.el = element;
-  t.innerHTML = artText(`🟣 <b>${nm}</b> · ${glyph(element)} all ${ELNAME[element]} damage +1`);
+  t.innerHTML = `${glyph(card || LAND_CARD[element])} <b>${nm}</b> <span>all ${ELNAME[element]} attacks +${LAND_BONUS}</span>`;
 }
 function updateUI(){
   $("turnbar").className = "turnbar " + (locked ? "theirs" : "mine");
-  $("roundmsg").innerHTML = locked ? "Waiting for opponent…"
-    : `Round ${round}${manaCarried > 0 ? ` · <span style="color:var(--shield)">${manaIcon()}${manaCarried} banked</span>` : ""}${manaBonus > 0 ? ` · <span style="color:var(--amber)">${manaIcon()}${manaBonus} charged</span>` : ""}`;
-  $("apdots").innerHTML = [...Array(apBudget)].map((_,i)=>`<span class="${i<apLeft()?"on":""}${i>=manaBase?" bank":""}"></span>`).join("");
+  $("roundmsg").innerHTML = locked ? "Waiting…" : `Round ${round}`;
+  const notes = [];
+  if (manaCarried > 0) notes.push(`+${manaCarried} banked`);
+  if (manaBonus) notes.push(`${manaBonus > 0 ? "+" : "−"}${Math.abs(manaBonus)} ${manaBonus > 0 ? "from blocks" : "drained"}`);
+  if (fatigueNow) notes.push(`<b class="bad">−${fatigueNow} HP each at round end</b>`);
+  $("roundnote").innerHTML = locked ? "" : notes.join(" · ");
+  $("apdots").innerHTML = [...Array(apBudget)].map((_, i) => `<span class="${i < apLeft() ? "on" : ""}"></span>`).join("");
   $("ready").innerHTML = locked ? `${ui("↩")} Un-ready` : "Ready";
   $("ready").disabled = tutorialMode && locked; // in a live match you can always retract; tutorial locks are scripted
   $("undo").hidden = locked || !craftLog.length; // undo the last combine while still planning
-  $("craft").classList.toggle("off", !canAct());
+  $("craft").classList.toggle("off", locked);
   renderBases(); renderInv(); renderPlan(); renderFoeField();
   if (tutorialMode) highlightTargets(); // re-apply pulse after the re-render
 }
 
 // ---- crafting ----
-function isLocked(el){ return myDisabled.has(el); }
 function renderBases(){
   $("bases").innerHTML = "";
   for (const [el,em] of Object.entries(BASE)){
     const b = document.createElement("button");
-    b.className = "base" + (isLocked(el) ? " locked":"");
-    b.disabled = !canAct() || isLocked(el);
+    b.className = "base " + el;
+    b.disabled = !canAct();
     b.dataset.el = el;
     b.innerHTML = `<span>${glyph(el)}</span><small>${el}</small>`;
     b.onclick = () => addToSlot(el);
@@ -1238,9 +1021,8 @@ function renderBases(){
   }
 }
 function addToSlot(el){
-  if (tutorialMode && !tutCombineAllowed(el)){ $("hint").textContent = "Just follow the glowing steps ✨"; flash(); return; }
-  if (!canAct()){ $("hint").textContent = locked ? "Locked in — waiting for opponent." : "No AP left — hit Ready."; return; }
-  if (isLocked(el)) return;
+  if (tutorialMode && !tutCombineAllowed(el)){ return setHint("Follow the glowing steps.", true); }
+  if (!canAct()){ return setHint(locked ? "Locked in, waiting for your opponent." : "No mana left. Press Ready."); }
   const i = slots[0]===null?0 : slots[1]===null?1 : 0;
   if (i===0) slots=[el,null]; else slots[1]=el;
   renderSlots();
@@ -1255,21 +1037,21 @@ $("s1").onclick = () => { slots[1]=null; renderSlots(); };
 
 function craft(){
   const a = slots[0], b = slots[1];
-  const id = RECIPE[[a,b].sort().join("+")];
+  const id = combineOf(a, b);
   const clear = () => { slots=[null,null]; renderSlots(); };
   if (!canAct()){ clear(); return; }
   const need = {};
   [a,b].forEach(x => { if (!BASE[x]) need[x] = (need[x]||0)+1; });
   for (const k in need){
-    if ((inv[k]||0) < need[k]){ $("hint").textContent=`Not enough ${CARDS[k].name}.`; flash(); clear(); return; }
+    if ((inv[k]||0) < need[k]){ setHint(`You need another ${CARDS[k].name}.`, true); clear(); return; }
   }
-  if (!id){ $("hint").textContent="Those two make nothing."; flash(); clear(); return; }
+  if (!id){ setHint("Those two don't combine.", true); clear(); return; }
   for (const k in need) inv[k] -= need[k];   // consume ingredients
   inv[id] = (inv[id]||0) + 1;                // gain the new element
   discover(id);                              // remember this recipe for your Guide
-  craftLog.push({ id, need: Object.assign({}, need) }); // remember it so this combine can be undone
+  craftLog.push({ id, need: Object.assign({}, need), pair: [a, b] }); // remember it so this combine can be undone
   apSpent++; justCraftedId = id; // pop the new card in on the next render
-  $("hint").textContent = `Crafted ${CARDS[id].name}! (−1 AP)`;
+  setHint(`<b>${CARDS[id].name}</b> made. ${infoHtml(CARDS[id].info)}.`);
   clear(); updateUI();
   if (tutorialMode) tutOnState();
 }
@@ -1278,12 +1060,12 @@ function flash(){ $("craft").classList.add("shake"); setTimeout(()=>$("craft").c
 function undoCombine(){
   if (locked || !craftLog.length) return;
   const last = craftLog[craftLog.length - 1];
-  if (!(inv[last.id] > 0)){ $("hint").textContent = `Recall ${CARDS[last.id].name} from the field first to undo its craft.`; flash(); return; }
+  if (!(inv[last.id] > 0)){ return setHint(`Take ${CARDS[last.id].name} back off the field first.`, true); }
   inv[last.id]--; if (inv[last.id] <= 0) delete inv[last.id];
   for (const k in last.need) inv[k] = (inv[k]||0) + last.need[k]; // restore any ingredients it used
   apSpent--;
   craftLog.pop();
-  $("hint").textContent = `Undid ${CARDS[last.id].name} (+1 AP)`;
+  setHint(`${CARDS[last.id].name} undone.`);
   updateUI();
   if (tutorialMode) tutOnState();
 }
@@ -1294,24 +1076,14 @@ function renderInv(){
   hidePreview(); // re-render can orphan a hovered card; drop any stale preview
   const h = $("hand");
   const ids = Object.keys(inv).filter(k => inv[k] > 0);
-  if (!ids.length){ h.innerHTML = `<div class="emptyhand">No elements yet. Combine two above — crafted elements land here to advance or stage.</div>`; return; }
+  if (!ids.length){ h.innerHTML = `<div class="emptyhand">Your hand is empty. Combine two elements to make a card.</div>`; return; }
   h.innerHTML = "";
   ids.forEach(id => {
-    const c = CARDS[id];
     const el = document.createElement("div");
-    el.className = "card " + c.kind + (id === justCraftedId ? " pop" : "");
+    el.className = "card" + (id === justCraftedId ? " pop" : "") + (CARDS[id].play > apLeft() ? " poor" : "");
     el.dataset.id = id;
     el.dataset.cardPreview = id; // hover (desktop) shows the full-size card
-    el.title = "Click to add to the combiner";
-    el.innerHTML = `<span class="em">${glyph(id)}</span><span class="cn">${c.name} ×${inv[id]}</span><span class="cd2">${infoHtml(c.info)}</span>`;
-    const playable = PLAYABLE(c.kind);
-    if (playable){
-      el.classList.add("playable");
-      const hint = document.createElement("div");
-      hint.className = "playhint";
-      hint.textContent = c.kind === "shield" ? "↑ drag to defend" : c.kind === "trap" ? "↑ drag to set trap" : "↑ drag to attack";
-      el.appendChild(hint);
-    }
+    el.innerHTML = miniCard(id, inv[id]);
     el.onpointerdown = (e) => onCardPointerDown(e, id); // tap = combine, drag = play, hold = inspect
     el.oncontextmenu = (e) => e.preventDefault(); // stop the long-press context menu on mobile
     h.appendChild(el);
@@ -1321,10 +1093,14 @@ function renderInv(){
 let justCraftedId = null, justStaged = false;
 function stage(id){
   const c = CARDS[id];
-  if (!canAct() || !(inv[id] > 0)) return;
-  if (c.kind === "trap" && plan.some((d) => d.k === "trap")){ $("hint").textContent = "Only one trap can be set per turn."; flash(); return; }
-  inv[id]--; apSpent++;
-  plan.push({ k: c.kind, card: id }); // kind is already "attack" | "shield"
+  if (locked || !(inv[id] > 0)) return;
+  const count = (k) => plan.filter((d) => d.k === k).length, set = (k) => mySet.filter((x) => CARDS[x].kind === k).length;
+  if (c.play > apLeft()) return setHint(`${c.name} costs ${c.play} mana to play.`, true);
+  if (c.kind === "trap" && count("trap")) return setHint("Only one new trap per round.", true);
+  if (c.kind === "trap" && set("trap") >= MAX_TRAPS) return setHint(`You already have ${MAX_TRAPS} traps set.`, true);
+  if (c.kind === "shield" && set("shield") + count("shield") >= MAX_SHIELDS) return setHint(`You can have ${MAX_SHIELDS} defenses set at once.`, true);
+  inv[id]--; apSpent += c.play;
+  plan.push({ k: c.kind, card: id });
   justStaged = true;              // drop-in animate the newly set card
   updateUI();
   sendFieldCount();               // +card on the field → opponent sees a new back appear
@@ -1337,7 +1113,6 @@ function onCardPointerDown(e, id){
   if (e.button != null && e.button > 0) return; // left button / touch only
   e.preventDefault(); // stop the browser starting a text selection on drag
   const c = CARDS[id], startX = e.clientX, startY = e.clientY;
-  const playable = PLAYABLE(c.kind);
   let moved = false, longPressed = false;
   const LIFT = 78; // how far above the finger the long-press preview floats, so the finger doesn't cover the card
   // hold ~400ms without moving -> pop the big card preview (lifted above the finger); swallow the tap
@@ -1350,13 +1125,13 @@ function onCardPointerDown(e, id){
   const move = (ev) => {
     if (longPressed){
       // after a hold, dragging a playable card picks it up and plays it (like a drawn card)
-      if (!drag && Math.hypot(ev.clientX - startX, ev.clientY - startY) > 14 && playable && canAct() && inv[id] > 0){ hidePreview(); startDrag(id, c); }
+      if (!drag && Math.hypot(ev.clientX - startX, ev.clientY - startY) > 14 && !locked && inv[id] > 0){ hidePreview(); startDrag(id, c); }
       if (drag){ drag.ghost.style.left = ev.clientX + "px"; drag.ghost.style.top = ev.clientY + "px"; }
       else positionPreview(ev.clientX, ev.clientY - LIFT); // still just previewing — keep it lifted
       return;
     }
     if (Math.hypot(ev.clientX - startX, ev.clientY - startY) > 8){ moved = true; clearTimeout(lpTimer); }
-    if (moved && !drag && playable && canAct() && inv[id] > 0) startDrag(id, c);
+    if (moved && !drag && !locked && inv[id] > 0) startDrag(id, c);
     if (drag){ drag.ghost.style.left = ev.clientX + "px"; drag.ghost.style.top = ev.clientY + "px"; }
   };
   const up = (ev) => {
@@ -1401,43 +1176,42 @@ function renderPlan(){
   (mySet || []).forEach((id) => {           // already committed in earlier rounds — stays until used, no recall
     const c = CARDS[id]; if (!c) return;
     const t = document.createElement("div");
-    t.className = "setcard mine committed " + c.kind + posClass(c.kind);
+    t.className = "setcard mine committed" + posClass(c.kind);
     t.dataset.cardPreview = id;
-    t.innerHTML = `<span class="sc-art">${glyph(id)}</span><span class="sc-nm">${c.name}</span>`;
+    t.innerHTML = miniCard(id);
     p.appendChild(t);
   });
   plan.forEach((d, idx) => {                 // this round's staged plays
     const c = CARDS[d.card];
     const t = document.createElement("div");
     const last = justStaged && idx === plan.length - 1;   // only the just-played card drops in
-    t.className = "setcard mine fresh " + d.k + posClass(d.k) + (last ? " drop" : "");
+    t.className = "setcard mine fresh" + posClass(d.k) + (last ? " drop" : "");
     t.dataset.cardPreview = d.card; // hover / long-press to see the full card
-    t.innerHTML = `<span class="sc-art">${glyph(d.card)}</span><span class="sc-nm">${c.name}</span>`;
+    t.innerHTML = miniCard(d.card);
     if (!locked){ const x=document.createElement("button"); x.className="rm"; x.textContent="✕"; x.title="recall"; x.onclick=()=>unstage(idx); t.appendChild(x); }
     p.appendChild(t);
   });
   justStaged = false;
-  if (!p.children.length) p.innerHTML = `<span class="fieldempty">Drag a card up here to set it — attack, trap or defense</span>`;
+  if (!p.children.length) p.innerHTML = ghosts() + `<span class="fieldempty">Drag cards here to play them</span>`;
 }
 // the opponent's side — persistent set + this round's plays, all as oriented FACE-DOWN backs; never the identity
+const ghosts = () => `<div class="ghosts">${"<i></i>".repeat(4)}</div>`; // empty slots, so an empty side still reads as a play area
 function renderFoeField(){
   const f = $("fieldfoe");
-  if (tutorialMode){ f.innerHTML = `<span class="fieldempty">🎯 Practice Dummy</span>`; return; }
+  if (tutorialMode){ f.innerHTML = ghosts(); return; }
   const skin = foeBack !== "default" ? " " + foeBack : "";
-  const back = (k) => `<div class="setcard back${posClass(k)}${skin}"><span class="sc-art">🂠</span></div>`;
+  const back = (k) => `<div class="setcard back${posClass(k)}${skin}"><i></i></div>`;
   const all = [...(foeSetKinds || []), ...(foeKinds || [])];
-  if (!all.length){
-    f.innerHTML = `<span class="fieldempty">${foeLocked ? `✋ ${foeName} — nothing new set` : `🂠 ${foeName} is planning…`}</span>`;
-    return;
-  }
-  f.innerHTML = `<span class="foelabel">${artText(foeLocked ? `🔒 ${foeName} locked in` : `🂠 ${foeName}'s board`)}</span>` + all.map(back).join("");
+  const status = foeAway ? "Reconnecting…" : foeLocked ? "Ready" : "Planning…";
+  $("foestatus").innerHTML = artText((foeLocked && !foeAway ? "🔒 " : "") + status);
+  f.innerHTML = all.length ? all.map(back).join("") : ghosts();
 }
 // tell the opponent our live card count whenever we play or cancel one (backs only — never which cards)
 function sendFieldCount(){ if (!tutorialMode && ws && ws.readyState === 1) ws.send(JSON.stringify({ type: "field", kinds: plan.map(d => d.k) })); }
 function unstage(idx){
   if (locked) return;
   const d = plan[idx];
-  inv[d.card] = (inv[d.card]||0) + 1; apSpent--;
+  inv[d.card] = (inv[d.card]||0) + 1; apSpent -= CARDS[d.card].play;
   plan.splice(idx,1);
   updateUI();
   sendFieldCount();               // −card from the field → opponent sees a back disappear
@@ -1446,7 +1220,7 @@ function doReady(){
   if (tutorialMode){ const g = GUIDE[guideStep]; if (g && g.ready) tutPlayReveal(g.ready); return; }
   if (locked || !ws || ws.readyState!==1) return;
   locked = true;
-  ws.send(JSON.stringify({ type:"plan", deploys: plan.map(d=>({ k:d.k, card:d.card })), left: apLeft() })); // report true unspent mana for banking
+  ws.send(JSON.stringify({ type:"plan", crafts: craftLog.map((c) => c.pair), deploys: plan.map((d) => d.card) })); // the server replays both
   renderTimer();
   updateUI();
 }
@@ -1482,25 +1256,26 @@ const sideName = (slot) => slot === myslot ? "You" : foeName;
 function dmgFloat(slot, dmg){
   const z = document.getElementById(slot === myslot ? "fieldme" : "fieldfoe"); if (!z) return;
   const f = document.createElement("div"); f.className = "dmgfloat"; f.textContent = "−" + dmg;
-  z.appendChild(f); setTimeout(() => f.remove(), 820);
+  z.appendChild(f); setTimeout(() => f.remove(), 1100);
 }
 function revHp(slot, val){ // update a badge's HP number + bar during the reveal, with a bump
   const you = slot === myslot;
   const num = document.getElementById(you ? "myhp" : "foehp");
-  if (num){ const dmg = val < (+num.textContent || val); num.textContent = val; bump(num, dmg ? "bump" : "heal"); }
-  const bar = document.getElementById(you ? "mybar" : "foebar"); if (bar) bar.style.width = (val / 30 * 100) + "%";
+  if (num){ val = Math.max(0, val); const dmg = val < (+num.textContent || val); num.textContent = val; bump(num, dmg ? "bump" : "heal"); }
+  const bar = document.getElementById(you ? "mybar" : "foebar"); if (bar) bar.style.width = (val / START_HP * 100) + "%";
 }
 function bump(el, cls){ el.classList.remove("bump","heal"); void el.offsetWidth; el.classList.add(cls); }
 function flashHit(){ const f = $("hitflash"); if (!f) return; f.classList.remove("on"); void f.offsetWidth; f.classList.add("on"); }
-const CLASH = (html) => { $("clash").innerHTML = `<span id="clashmsg">${artText(html)}</span>`; };
+const CLASH = (html) => { $("clash").innerHTML = artText(html); };
 // the reveal now plays out ON the board: the set cards flip up in place, then each effect resolves with HP hits + shakes
+let revealRun = 0;
 async function startReveal(m){
-  const events = m.events || [];
+  const events = m.events || [], run = ++revealRun, stale = () => run !== revealRun; // leaving the match abandons its reveal
   const finish = () => {
     animating = false;
     hideShowcase();
-    applyPlayers(m.players); (m.logs || []).forEach(addLog);
-    CLASH("⚔️ THE FIELD");
+    applyPlayers(m.players);
+    CLASH("");
     if (tutorialMode){ guideStep++; renderGuide(); return; } // reveal done -> next coach step (the lesson)
     if (pendingOver){ const o = pendingOver; pendingOver = null; showOver(o); }
     else if (pendingRound){ const r = pendingRound; pendingRound = null; newRound(r); }
@@ -1510,7 +1285,7 @@ async function startReveal(m){
     e.t === "attack" ||                                            // attacks always resolve
     e.t === "spell" ||                                             // spells resolve instantly
     e.t === "landscape" ||                                         // terrain is placed
-    (e.t === "trap" && e.triggered));                              // only sprung traps (a raised shield stays face-down)
+    e.t === "trap" || e.t === "fatigue" || e.t === "cancel");      // a raised shield stays face-down
   if (!acts.length){ finish(); return; } // everything just sat there face-down — nothing to reveal
   animating = true;
   const hp = [shownHp[0], shownHp[1]];
@@ -1518,54 +1293,58 @@ async function startReveal(m){
   CLASH("⚔️ Clash!");
   await sleep(320);
 
+  const hurt = (slot, n) => { // every point of damage goes through here
+    hp[slot] = Math.max(0, hp[slot] - n); revHp(slot, hp[slot]); dmgFloat(slot, n); shakeBoard(); if (slot === myslot) flashHit();
+    return `<span class="hit">💥 −${n}</span>`;
+  };
+  // these waits are mirrored by SHOW_MS in engine.js, which decides when the next round's clock starts
   for (const e of acts){
-    if (e.t === "spell"){                                          // a spell resolves in the open, then vanishes
+    if (stale()) return;
+    const c = CARDS[e.card], tgt = 1 - e.who, bits = [];
+    if (e.t === "fatigue"){
+      hurt(0, e.dmg); hurt(1, e.dmg); CLASH(`<b>Exhaustion</b> <span class="hit">−${e.dmg} HP each</span>`); await sleep(1500);
+    }
+    else if (e.t === "cancel"){ setTerrain(null); CLASH("<b>Both landscapes collide and cancel out</b>"); await sleep(1300); }
+    else if (e.t === "spell"){                                     // a spell resolves in the open, then vanishes
       showcaseCard(e.card, e.who); await sleep(620);
-      const bits = [];
-      if (e.heal > 0){ bits.push(`<span class="heal">💚 +${e.heal}</span>`); hp[e.who] = Math.min(30, hp[e.who] + e.heal); revHp(e.who, hp[e.who]); }
-      if (e.empower) bits.push(`<span class="emp">✨ +${e.amt} ${ELNAME[e.empower]}</span>`);
-      if (e.burn > 0) bits.push(`<span class="hit">🩸 −${e.burn} ${manaIcon()}</span>`);
-      scMsg(bits.join(" · ")); CLASH(`${glyph(e.card)} ${sideName(e.who)}'s ${CARDS[e.card].name}`);
+      if (e.heal != null){ bits.push(`<span class="heal">💚 +${e.heal}</span>`); hp[e.who] = Math.min(START_HP, hp[e.who] + e.heal); revHp(e.who, hp[e.who]); }
+      if (e.empower) bits.push(`<span class="emp">✨ ${ELNAME[e.empower]} +${e.amt}</span>`);
+      if (e.dmg) bits.push(hurt(tgt, e.dmg));
+      if (e.burn) bits.push(`<span class="hit">−${e.burn} ${manaIcon()}</span>`);
+      scMsg(bits.join(" ")); CLASH(`${esc(sideName(e.who))}: ${c.name}`);
       await sleep(1700);
     }
     else if (e.t === "landscape"){                                 // terrain reshapes the field
       showcaseCard(e.card, e.who); await sleep(620);
       setTerrain(e.element, e.card);
-      scMsg(`<span class="land">🟣 ${glyph(e.element)} +1 ${ELNAME[e.element]} dmg</span>`);
-      CLASH(`${glyph(e.card)} ${CARDS[e.card].name} <b>shapes the field</b>`);
+      scMsg(`${hurt(tgt, e.dmg)} <span class="land">${glyph(e.element)} +${LAND_BONUS}</span>`);
       await sleep(1700);
     }
     else if (e.t === "attack"){
-      const tgt = 1 - e.who;
       showcaseCard(e.card, e.who);                                 // the attack DASHES toward its target
       await sleep(560);                                            // arrives, then the hit lands
       if (e.blocked){
-        const shieldId = e.by;                                     // the exact defense that blocked (server-reported)
-        if (CARDS[shieldId]) flyShieldOver(shieldId, tgt);         // shield slams on top from the defender's side
+        flyShieldOver(e.by, tgt);                                  // shield slams on top from the defender's side
         await sleep(360);
-        scMsg(`<span class="blk">🛡️ BLOCKED</span>${e.mana ? ` <span class="you">${manaIcon()} +${e.mana}</span>` : ""}`); shakeBoard();
-        CLASH(`${glyph(e.card)} ${CARDS[e.card].name} → <span class="blk">🛡️ ${CARDS[shieldId] ? CARDS[shieldId].name : "blocked"}</span>`);
+        scMsg(`<span class="blk">🛡️ BLOCKED</span> <span class="you">${manaIcon()} +${e.mana}</span>`); shakeBoard();
+        CLASH(`${c.name} <span class="blk">blocked by ${CARDS[e.by].name}</span>`);
         await sleep(1700);
       }
       else {
-        hp[tgt] = Math.max(0, hp[tgt] - e.dmg); revHp(tgt, hp[tgt]);
-        const extra = `${e.land ? ` <span class="land">🟣 terrain</span>` : ""}${e.emp ? ` <span class="emp">✨ +${e.emp}</span>` : ""}`;
-        scMsg(`<span class="hit">💥 −${e.dmg}</span>${extra}`);
-        CLASH(`${glyph(e.card)} ${CARDS[e.card].name} <span class="hit">💥 −${e.dmg}</span>`);
-        dmgFloat(tgt, e.dmg); shakeBoard(); if (tgt === myslot) flashHit();
+        const extra = (e.land ? ` <span class="land">${glyph(LAND_CARD[terrainNow])}+${e.land}</span>` : "") + (e.emp ? ` <span class="emp">✨+${e.emp}</span>` : "");
+        const h = hurt(tgt, e.dmg); scMsg(h + extra); CLASH(`${c.name} ${h}`);
         await sleep(1800);
       }
     }
-    else if (e.t === "trap"){                                      // only sprung traps reach here
-      const c = CARDS[e.card], bits = [], tgt = 1 - e.who;
+    else if (e.t === "trap"){
       showcaseCard(e.card, e.who); await sleep(620);
-      if (e.retaliate){ hp[tgt] = Math.max(0, hp[tgt] - e.retaliate); revHp(tgt, hp[tgt]); dmgFloat(tgt, e.retaliate); if (tgt === myslot) flashHit(); bits.push(`<span class="hit">💥 −${e.retaliate}</span>`); }
-      if (e.burn){ bits.push(`<span class="hit">🩸 −${e.burn} ${manaIcon()}</span>`); }
-      scMsg(`🪤 ${bits.join(" · ")}`); CLASH(`${glyph(e.card)} ${c.name} <b>springs!</b>`);
-      shakeBoard();
+      bits.push(hurt(tgt, e.dmg));
+      if (e.burn) bits.push(`<span class="hit">−${e.burn} ${manaIcon()}</span>`);
+      scMsg(bits.join(" ")); CLASH(`${c.name} <b>springs!</b>`);
       await sleep(1800);
     }
   }
+  if (stale()) return;
   await sleep(500);
   finish();
 }
@@ -1574,45 +1353,29 @@ async function startReveal(m){
 const CAP = (s) => s[0].toUpperCase() + s.slice(1);
 const ingredients = (c) => c.recipe.map((r) => `${glyph(r)} ${BASE[r] ? CAP(r) : CARDS[r].name}`).join(" + ");
 
-// ---- "proper" full-size card face (LoR-style), shared by the hover preview and the drag ghost ----
-function cardStats(id){
-  const c = CARDS[id], s = [];
-  if (c.kind === "attack"){
-    s.push(`<span class="st dmg">⚔️ ${c.dmg}</span>`);
-    s.push(`<span class="st el">${(c.el||[]).map(glyph).join("")}</span>`);
-  } else if (c.kind === "shield"){
-    s.push(`<span class="st">🛡️ Block ${ELNAME[c.el[0]]}</span>`);
-    s.push(`<span class="st">${manaIcon()} +2</span>`);
-  } else if (c.kind === "spell"){
-    if (c.heal) s.push(`<span class="st heal">💚 ${c.heal}</span>`);
-    if (c.empower) s.push(`<span class="st dmg">✨ +${c.amt} ${ELNAME[c.empower]}</span>`);
-    if (c.burn) s.push(`<span class="st">🩸 −${c.burn} ${manaIcon()}</span>`);
-  } else if (c.kind === "landscape"){
-    s.push(`<span class="st el">${glyph(c.terrain)}</span>`);
-    s.push(`<span class="st land">+1 ${ELNAME[c.terrain]} dmg</span>`);
-  } else if (c.kind === "trap"){
-    const t = c.trap || {};
-    if (t.retaliate) s.push(`<span class="st dmg">💥 ${t.retaliate}</span>`);
-    if (t.burn) s.push(`<span class="st">🩸 −${t.burn} ${manaIcon()}</span>`);
-    s.push(`<span class="st cond">🎯 ${c.cond}</span>`);
-  }
-  return artText(s.join("")); // convert ⚔️ 🛡️ 💚 💥 ✨ into drop-in art
+// ---- card faces: the full card (preview, drag, reveal, book) and the small one (hand, field, book tiles) ----
+const KIND_NAME = { attack:"Attack", shield:"Defense", spell:"Spell", landscape:"Landscape", trap:"Trap" };
+const stat = (cls, html) => `<span class="st ${cls}">${html}</span>`;
+function cardStats(c){ // the numbers that matter, most important first
+  if (c.kind === "attack") return stat("dmg", `${ui("⚔️")} ${c.dmg}`) + stat("", c.el.map(glyph).join(""));
+  if (c.kind === "shield") return stat("blk", `${ui("🛡️")} ${glyph(c.el[0])}`);
+  if (c.heal) return stat("heal", `${ui("💚")} ${c.heal}`);
+  if (c.empower) return stat("emp", `${glyph(c.empower)} +${c.amt}`);
+  if (c.kind === "spell") return stat("dmg", `${ui("💥")} ${c.drain}`) + stat("", `−${c.burn} ${manaIcon()}`);
+  if (c.kind === "landscape") return stat("dmg", `${ui("💥")} ${c.strike}`) + stat("land", `${glyph(c.terrain)} +${LAND_BONUS}`);
+  return stat("dmg", `${ui("💥")} ${c.retaliate}`) + (c.burn ? stat("", `−${c.burn} ${manaIcon()}`) : "");
 }
 function bigCardHTML(id){
   const c = CARDS[id]; if (!c) return "";
-  const kindName = c.kind === "attack" ? "Attack" : c.kind === "shield" ? "Defense" : c.kind === "spell" ? "Spell" : c.kind === "landscape" ? "Landscape" : c.kind === "trap" ? "Trap" : "Element";
-  return `<div class="bigcard ${c.kind}">` +
-    `<div class="bc-bg"></div>` +      // optional card-background art (img/cardbg-<kind>.png) — invisible until added
-    `<div class="bc-body">` +
-      `<div class="bc-top"><span class="bc-type">${kindName}</span><span class="bc-cost" title="1 AP to play">${manaIcon()}1</span></div>` +
-      `<div class="bc-art">${glyph(id)}</div>` +
-      `<div class="bc-name">${c.name}</div>` +
-      `<div class="bc-stats">${cardStats(id)}</div>` +
-      `<div class="bc-info">${infoHtml(c.info)}</div>` +
-      `<div class="bc-recipe">${ingredients(c)}</div>` +
-    `</div>` +
-    `<div class="bc-frame"></div>` +   // optional card-border/frame art (img/frame-<kind>.png) — invisible until added
-  `</div>`;
+  return `<div class="bigcard ${c.kind}"><div class="bc-bg"></div><div class="bc-frame"></div><div class="bc-body">` +
+    `<div class="bc-top"><span class="bc-type">${KIND_NAME[c.kind]}</span><span class="bc-cost" title="${c.cost} mana to make and play">${manaIcon()}${c.cost}</span></div>` +
+    `<div class="bc-art">${glyph(id)}</div><div class="bc-name">${c.name}</div><div class="bc-stats">${cardStats(c)}</div>` +
+    `<div class="bc-info">${c.info}</div><div class="bc-recipe">${ingredients(c)}</div></div></div>`;
+}
+function miniCard(id, n){
+  const c = CARDS[id];
+  return `<div class="mini ${c.kind}">${n != null ? `<span class="m-cost">${c.play}</span>` : ""}${n > 1 ? `<span class="m-n">×${n}</span>` : ""}` +
+    `<span class="m-art">${glyph(id)}</span><span class="m-nm">${c.name}</span><span class="m-st">${cardStats(c)}</span></div>`;
 }
 // hover preview: a pinned big card that appears above the hovered card (desktop / any device with a hover pointer)
 const HOVER = !!(window.matchMedia && window.matchMedia("(hover:hover)").matches);
@@ -1641,8 +1404,7 @@ const scBg = (slot) => (SKINS[slot === myslot ? ((profile && profile.cardSkin) |
 function showcaseCard(id, ownerSlot){
   if (!CARDS[id]) return;
   const layer = scLayer(), you = ownerSlot === myslot;
-  const LBL = { attack:"ATTACK", shield:"DEFENSE", spell:"SPELL", landscape:"LANDSCAPE", trap:"TRAP" };
-  const k = CARDS[id].kind, act = LBL[k] || "CARD";
+  const k = CARDS[id].kind, act = KIND_NAME[k].toUpperCase();
   const who = you ? "YOUR" : esc(foeName).toUpperCase() + "'S";
   const dir = k === "attack" ? (you ? "up" : "down") : "pop"; // attacks travel toward the target; others pop in place
   const arrow = k === "attack" ? (you ? " ↑" : " ↓") : ""; // only attacks travel, so only they get a direction arrow
@@ -1691,8 +1453,8 @@ $("sheetback").onclick = () => { const f = onSheetBack; if (f) f(); };
 // the Recipe Book — a card binder: tiles you tap to see the full card (which carries all the info)
 function renderSheet(){
   $("sheettitle").innerHTML = artText("📖 Recipe Book");
-  const tile = (id) => { const c = CARDS[id];
-    return `<div class="booktile ${c.kind}" data-card="${id}"><span class="bt-art">${glyph(id)}</span><span class="bt-nm">${c.name}</span></div>`; };
+  const tile = (id) => {
+    return `<div class="booktile" data-card="${id}">${miniCard(id)}</div>`; };
   let html = `<div class="lawbox">` +
     `<b>The Law of Elements</b> — a recipe's shape decides its type:` +
     `<div class="lawrow"><span>${glyph("fire")}+${glyph("fire")}</span> matching pair → <b class="k-shield">Defense</b></div>` +
@@ -1701,12 +1463,12 @@ function renderSheet(){
     `<div class="lawrow"><span>${glyph("fire")}+${glyph("fire")}+${glyph("air")}</span> pair + catalyst → <b class="k-spell">Spell</b></div>` +
     `<div class="lawrow"><span>${glyph("fire")}+${glyph("water")}+${glyph("earth")}</span> all different → <b class="k-trap">Trap</b></div>` +
     `</div>` +
-    `<p class="sheetnote">Tap a card to see it full-size — art, stats and recipe are all on the card.</p>`;
-  for (const [label, kind] of [["🔴 Attacks","attack"],["🔵 Defenses","shield"],["🟡 Spells","spell"],["🟣 Landscapes","landscape"],["🟢 Traps","trap"]]){
+    `<p class="sheetnote">Tap a card for its rules and build tree. The number at the top of the full card is all the mana it takes to make and play it.</p>`;
+  for (const [label, kind] of [["Attacks","attack"],["Defenses","shield"],["Spells","spell"],["Landscapes","landscape"],["Traps","trap"]]){
     const ids = Object.keys(CARDS).filter((id) => CARDS[id].kind === kind);
-    html += `<h3>${label}</h3><div class="bookgrid">${ids.map(tile).join("")}</div>`;
+    html += `<h3 class="k-${kind}">${label}</h3><div class="bookgrid">${ids.map(tile).join("")}</div>`;
   }
-  html += `<p class="sheetnote">Bases ${["fire","water","earth","air"].map(glyph).join(" ")} are free. Everything else = two things you own. Craft = 1 ${manaIcon()}, play a card = 1 ${manaIcon()}.</p>`;
+  html += `<p class="sheetnote">Bases ${["fire","water","earth","air"].map(glyph).join(" ")} are free. Each combine costs 1 ${manaIcon()}, playing a card costs 1, and heavy attacks (Mudslide, Wildfire, Meteor) cost 2. From round ${RULES.FATIGUE_ROUND} on, both players lose HP every round.</p>`;
   $("sheetbody").innerHTML = html;
   $("sheetbody").querySelectorAll("[data-card]").forEach((el) => el.onclick = () => showBookCard(el.dataset.card));
   setSheetBack(null);
@@ -1849,13 +1611,13 @@ function openColorShop(){ setSheetBack(openSettings);
 }
 function openBackShop(){ setSheetBack(openSettings);
   if (!profile) return;
-  $("sheettitle").innerHTML = artText("🂠 Card Backs");
+  $("sheettitle").innerHTML = artText("Card Backs");
   const owned = new Set(profile.cardBacks || ["default"]);
   const eqp = profile.cardBack || "default";
   let rows = `<p class="sheetnote" style="margin-top:0">An animated face-down back your opponent sees when you play cards. Cosmetic only. You have <b style="color:var(--amber)">${ui("🪙")} ${profile.coins||0}</b>.</p>`;
   for (const [id, s] of Object.entries(CARD_BACKS)){
     const isOwned = id === "default" || owned.has(id), isEq = eqp === id;
-    const prev = `<div class="cardback ${id !== "default" ? id : ""}" style="width:30px;height:42px;flex-shrink:0;font-size:14px">?</div>`;
+    const prev = `<div class="cardback ${id !== "default" ? id : ""}" style="width:36px;height:50px;flex-shrink:0"><i></i></div>`;
     const ctrl = isEq ? `<button disabled>Equipped</button>`
       : isOwned ? `<button data-item="${id}" data-act="equip">Equip</button>`
       : `<button data-item="${id}" data-act="buy" ${(profile.coins||0) < s.price ? "disabled" : ""}>${ui("🪙")} ${s.price}</button>`;
@@ -1966,7 +1728,7 @@ function openSettings(){
       `<button data-s="shop">${ui("🎨")} Card Skins</button>` +
       `<button data-s="icons">${ui("🖼️")} Profile Icon</button>` +
       `<button data-s="namecolor">${ui("🔤")} Name Color</button>` +
-      `<button data-s="back">🂠 Card Back</button>` +
+      `<button data-s="back">Card Back</button>` +
       `<button data-s="rename">${ui("✏️")} Rename</button>` +
     `</div>` +
     (profile.dev ? `<button class="setwide" data-s="admin" style="border-color:#b98cff;color:#b98cff">${ui("🛠")} Dev: Profiles</button>` : "") +
@@ -1983,10 +1745,10 @@ $("sheetclose").addEventListener("click", () => { settingsOpen = false; });
 
 // ---- guided tutorial: a scripted 3-round match coaching attack, mana, and defense ----
 let tutorialMode = false, guideStep = 0;
-const meP = () => ({ name: profile ? profile.name : "You", hp: 30, shields: [], disabled: [] });
-const dummyP = (hp) => ({ name: "Practice Dummy", hp, shields: [], disabled: [] });
+const meP = () => ({ name: profile ? profile.name : "You", icon: profile ? profile.icon : "default", hp: START_HP, shields: [], traps: [] });
+const dummyP = (hp) => ({ name: "Practice Dummy", icon: "bot", hp, shields: [], traps: [] });
 function tutRound(ap, foeHp){ // start a fresh tutorial round with a set AP budget
-  round++; inv = {}; plan = []; locked = false; apSpent = 0; apBudget = ap; slots = [null,null];
+  round++; inv = {}; plan = []; craftLog = []; setHint(""); locked = false; apSpent = 0; apBudget = ap; slots = [null,null];
   manaBase = ap; manaCarried = 0; manaNextCap = 0; // tutorial has no banking
   applyPlayers([meP(), dummyP(foeHp)]);
   updateUI();
@@ -2002,27 +1764,27 @@ function tutCombineAllowed(el){
   });
 }
 const GUIDE = [
-  // round 1 — the Law (mixed = attack), and what Action Points are
-  { text: "👋 Let's learn by playing. You have 🔥💧🌍💨 and <b>2 Action Points</b> this round.<br><b>The Law:</b> mix two <i>different</i> elements → an <b>Attack</b>. Tap <b>💧 Water</b>, then <b>💨 Air</b> → ⛈️ Storm.", hi: ["base:water", "base:air"], done: () => (inv.storm||0) > 0 },
-  { text: "⛈️ Storm is a Water/Air attack for 6. Now <b>drag Storm up into the field</b> to strike.", hi: ["card:storm", "field"], done: () => plan.some((d) => d.card === "storm") },
-  { text: "That used both your Action Points. Tap <b>Ready</b> to reveal your move.", hi: ["ready"], ready: { events: [{ t: "attack", who: 0, card: "storm", blocked: false, dmg: 6 }], foeHp: 24, logs: ["💥 Your Storm hits the Practice Dummy for 6!"] } },
-  { text: "💥 6 damage! The orbs next to <b>Ready</b> are your <b>mana</b> — crafting costs 1, playing a card costs 1, and you gain <b>one more every round</b>, so your plays keep growing.", cont: true },
-  // round 2 — the Law (matching = defense), element blocking, and the mana ramp
-  { text: "New round — <b>3 AP</b>. The other half of the Law: match two of the <i>same</i> element → a <b>Defense</b>. The Dummy is winding up a 💧 Water attack — craft <b>💧 Water</b> + <b>💧 Water</b> → 🛡️ Ward.", setup: () => tutRound(3, 24), hi: ["base:water"], done: () => (inv.ward||0) > 0 },
-  { text: "A defense blocks <b>any attack that shares its element</b> — Ward is Water, so it stops Water attacks. <b>Drag Ward up</b> into the field to set it.", hi: ["card:ward", "field"], done: () => plan.some((d) => d.card === "ward") },
-  { text: "Now tap <b>Ready</b> and watch.", hi: ["ready"], ready: { events: [{ t: "defense", who: 0, card: "ward" }, { t: "attack", who: 1, card: "scald", blocked: true, dmg: 6, mana: 2, by: "ward" }], foeHp: 24, logs: ["🛡️ Your Ward blocks the Dummy's Scald!"] } },
-  { text: "🛡️ <b>Blocked!</b> Scald is Fire/<b>Water</b>, so your Water Ward eats it — and a block <b>charges you +2 mana</b>. Defending well is how you ramp up.", cont: true },
-  // round 3 — landscapes / terrain (a taste of the deeper Law)
-  { text: "Last lesson — reshape the field itself. Start a Fire defense: craft <b>🔥 Fire</b> + <b>🔥 Fire</b> → 🧱 Firewall.", setup: () => tutRound(4, 18), hi: ["base:fire"], done: () => (inv.firewall||0) > 0 },
-  { text: "Push it further: tap <b>🧱 Firewall</b> + <b>🔥 Fire</b> → 🌋 Volcano. Three of one element makes a <b>Landscape</b>.", hi: ["card:firewall", "base:fire"], done: () => (inv.volcano||0) > 0 },
-  { text: "🌋 Volcano is terrain: while it's up, <b>all Fire damage +1</b> — for both players. <b>Drag it up</b> to shape the field.", hi: ["card:volcano", "field"], done: () => plan.some((d) => d.card === "volcano") },
-  { text: "Tap <b>Ready</b>.", hi: ["ready"], ready: { events: [{ t: "landscape", who: 0, card: "volcano", element: "fire" }], foeHp: 18, landscape: "fire", landscapeCard: "volcano", logs: ["🟣 You raise Volcano — all Fire damage +1!"] } },
-  { text: "🟣 Terrain set! That's the whole Law:<br><b>match → Defense · mix → Attack · pure triple → Landscape · pair+catalyst → Spell · all-different → Trap.</b><br>Craft → plan → reveal, with more mana each round. The 📖 Recipe Book has every recipe. Good luck! 🏆", cont: true, last: true },
+  // round 1 — mixed pair = attack, and what mana is
+  { text: "You have <b>2 mana</b>. Two <b>different</b> elements make an <b>attack</b>: tap <b>💧 Water</b>, then <b>💨 Air</b>.", hi: ["base:water", "base:air"], done: () => (inv.storm||0) > 0 },
+  { text: `That's <b>Storm</b>, ${CARDS.storm.dmg} damage. <b>Drag it up</b> onto the field.`, hi: ["card:storm", "field"], done: () => plan.some((d) => d.card === "storm") },
+  { text: "Combining cost 1 mana and playing it cost 1 more. Press <b>Ready</b>.", hi: ["ready"], ready: { events: [{ t: "attack", who: 0, card: "storm", blocked: false, dmg: CARDS.storm.dmg }], foeHp: START_HP - CARDS.storm.dmg } },
+  { text: "Hit! In a real duel both players plan in secret and reveal together. Your mana grows every <b>two rounds</b>.", cont: true },
+  // round 2 — matching pair = defense, blocking by element
+  { text: "Two of the <b>same</b> element make a <b>defense</b>. The dummy has a Water attack coming: combine <b>💧 Water</b> + <b>💧 Water</b>.", setup: () => tutRound(2, START_HP - CARDS.storm.dmg), hi: ["base:water"], done: () => (inv.ward||0) > 0 },
+  { text: "<b>Ward</b> blocks any attack with Water in it. <b>Drag it up</b>. It stays face-down until something hits it.", hi: ["card:ward", "field"], done: () => plan.some((d) => d.card === "ward") },
+  { text: "Press <b>Ready</b>.", hi: ["ready"], ready: { events: [{ t: "attack", who: 1, card: "scald", blocked: true, mana: BLOCK_MANA, by: "ward" }], foeHp: START_HP - CARDS.storm.dmg } },
+  { text: `<b>Blocked!</b> Scald is Fire and <b>Water</b>, so Ward stopped it. Every block also gives you <b>${BLOCK_MANA} mana</b> next round.`, cont: true },
+  // round 3 — going further: three elements
+  { text: "Now go further. Combine <b>🔥 Fire</b> + <b>🔥 Fire</b>.", setup: () => tutRound(3, START_HP - CARDS.storm.dmg), hi: ["base:fire"], done: () => (inv.firewall||0) > 0 },
+  { text: "You can play Firewall, or build on it. Tap <b>Firewall</b>, then <b>🔥 Fire</b> again.", hi: ["card:firewall", "base:fire"], done: () => (inv.volcano||0) > 0 },
+  { text: `<b>Volcano</b> is a <b>landscape</b>. It strikes for ${CARDS.volcano.strike}, then all Fire attacks get +${LAND_BONUS} for both players. <b>Drag it up</b>.`, hi: ["card:volcano", "field"], done: () => plan.some((d) => d.card === "volcano") },
+  { text: "Press <b>Ready</b>.", hi: ["ready"], ready: { events: [{ t: "landscape", who: 0, card: "volcano", element: "fire", dmg: CARDS.volcano.strike }], foeHp: START_HP - CARDS.storm.dmg - CARDS.volcano.strike, landscape: "fire", landscapeCard: "volcano" } },
+  { text: "A defense plus a different element makes a <b>spell</b>. An attack plus a third element makes a <b>trap</b>. The <b>Recipe Book</b> on the menu lists all 24 cards. Have fun!", cont: true, last: true },
 ];
 function renderGuide(){
   const g = GUIDE[guideStep];
   if (g.setup) g.setup();
-  $("coachtext").innerHTML = g.text;
+  $("coachtext").innerHTML = artText(g.text);
   $("coachnext").hidden = !(g.cont || g.last);
   $("coachnext").textContent = g.last ? "Finish" : "Continue";
   $("coach").hidden = false;
@@ -2045,19 +1807,19 @@ function highlightTargets(){
 }
 function startTutorial(){
   tutorialMode = true; guideStep = 0; myslot = 0;
-  inv = {}; plan = []; slots = [null,null]; locked = false; round = 1; apBudget = 2; apSpent = 0; shownHp = [30,30]; foeStaged = null;
+  inv = {}; plan = []; slots = [null,null]; locked = false; craftLog = []; round = 1; apBudget = 2; apSpent = 0; foeKinds = []; foeLocked = false; fatigueNow = 0; manaBonus = 0; terrainNow = null;
   manaBase = 2; manaCarried = 0; manaNextCap = 0;
   document.body.classList.add("tut-on");
-  $("lobby").style.display = "none"; $("over").style.display = "none"; $("profilechip").hidden = true;
+  $("lobby").style.display = "none"; $("over").style.display = "none"; $("profilechip").hidden = true; $("onlinebadge").hidden = true;
   $("arena").style.display = "flex"; $("roomtag").textContent = "Tutorial";
-  applyPlayers([meP(), dummyP(30)]);
+  applyPlayers([meP(), dummyP(START_HP)]); $("foestatus").textContent = ""; setHint("");
   updateUI();
   renderGuide();
 }
 function tutPlayReveal(rev){
   clearHi(); $("coach").hidden = true;
   const me = meP(); if (rev.landscape){ me.landscape = rev.landscape; me.landscapeCard = rev.landscapeCard; } // keep terrain up after the reveal
-  startReveal({ events: rev.events, logs: rev.logs, players: [me, dummyP(rev.foeHp)] });
+  startReveal({ events: rev.events, players: [me, dummyP(rev.foeHp)] });
 }
 function endTutorial(){
   tutorialMode = false; clearHi();

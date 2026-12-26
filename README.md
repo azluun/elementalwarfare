@@ -1,8 +1,7 @@
 # Elemental Duel
 
 Online 1v1: combine the four elements into cards, then **attack** or **defend**.
-Attacking consumes the card — you have to craft it again. Shields auto-counter
-their matching attack. One Node process serves the game *and* referees the match.
+One Node process serves the game *and* referees the match.
 
 ## Run it
 
@@ -57,55 +56,7 @@ your room, and the duel starts when you're both in.
 
 ## How a match works
 
-**Simultaneous rounds with a mana curve.** Each round both players *secretly* plan
-their action points, hit **Ready**, and both plans reveal and resolve **at once** —
-no turn order, so there's no first-strike advantage. AP ramps each round
-(round 1 = 2 AP, +1 per round, capped at 5), so early rounds are for building and
-late rounds swing hard.
-
-- **Craft = 1 AP, stage a card = 1 AP.** Spend up to your AP, then **Ready**.
-- **A round clock (30s)** stops stalling: at 0 your current plan is auto-submitted,
-  and a server-side net resolves the round even if a client vanishes entirely.
-- **Bases** 🔥💧🌍💨 are always available. Combine two → the result lands in your
-  **inventory** as an element you own (carries across rounds).
-- **Advance**: click an owned element to drop it back into the combiner — deeper
-  cards need intermediates (Lava, Energy, Mud, Steam, Mountain).
-- **Stage** (1 AP): Attack / Shield / Curse go into your hidden plan for this round
-  (click the ✕ to cancel before you Ready).
-- **The reveal is animated**: both plans flip face-up, then each attack plays out —
-  shields brace first (so a shield staged this round blocks an attack thrown this
-  round), then attacks land blow by blow with damage pops and HP ticking down. Both
-  sides' attacks land together (mutual damage is possible). **Curse** 🌀 locks a
-  random enemy base element for the whole next round (can't craft with it).
-- Game over gives you **Rematch** (same opponent/mode, fresh match) or **Back to menu**.
-- First to 0 HP (of 30) loses. Both to 0 in the same round = a draw.
-
-Since you can't see their plan, the counter chart becomes a read: *will they Meteor?
-stage Planet.* A big attack still costs its whole build (Meteor = Lava + Meteor +
-Attack = 3 AP), so you commit a round to it and hope it isn't blocked.
-
-**Discovery.** You learn recipes by crafting them. The in-match **📖 Guide** shows
-only the recipes you've crafted before (saved per browser), with the rest as
-"🔒 undiscovered". The lobby's **📖 Recipe Book** is the full reference — every
-recipe and counter, spoilers and all.
-
-Two-tier tree — the same element (e.g. Mountain) is either a shield **or** a step up:
-
-| Element | Recipe | Role |
-|---------|--------|------|
-| Steam | fire + water | ingredient → Life |
-| Lava | fire + earth | ingredient → Meteor |
-| Energy | fire + air | ingredient → Firebolt, Plague |
-| Mud | water + earth | ingredient → Plague |
-| Storm | water + air | attack 8 · blocked by Mountain |
-| Mountain | earth + air | shield (blocks Storm) **or** → Planet |
-| Water Ward | water + water | shield (blocks Firebolt) |
-| Firebolt | energy + fire | attack 6 · blocked by Ward |
-| Meteor | lava + fire | attack 12 · blocked by Planet |
-| Planet | mountain + earth | shield (blocks Meteor) |
-| Plague | mud + energy | attack 10 · blocked by Life |
-| Life | steam + air | shield (blocks Plague) |
-| Curse | air + air | locks an enemy element 6s |
+Combine elements into cards, plan in secret, reveal together. All rules and cards are in [DESIGN.md](DESIGN.md).
 
 ## Player accounts & saved data (optional)
 
@@ -148,17 +99,11 @@ non-listed accounts.
 
 That's it — the sign-in button appears automatically once the id is set.
 
-> Trust note: a client tells the server its `playerId` when a match starts, so stats
-> aren't cheat-proof — fine for friends. A signed session token would harden it later.
+> Signing in gives the browser a signed session, and matches use that for ratings and coins. The signing key comes from
+> the Upstash token, or from `SESSION_SECRET` if you set it. With neither, sessions end when the server restarts.
 
 ## Tweak it
 
-- **Damage, HP, the mana curve, lock time, counters** → top of `server.js` (`START_HP`, `AP_CAP`, `apFor`, `ATTACKS`, `LOCK_MS`, `BOT_COSTS`). Server is authoritative, so this is the real balance.
-- **Recipes, card art/text** → `CARDS` in `public/index.html`.
-- Keep the two `ATTACKS`/`CARDS` tables in sync when you add a card.
-
-## Not built yet (add when you want)
-
-- Server-authoritative crafting/cooldown (right now the client is trusted for its own hand — fine for friends, not for strangers).
-- Matchmaking / lobby list, reconnect, spectators.
-- More cards, multi-target attacks, an economy instead of a flat cooldown.
+- **Cards and numbers**: `public/rules.js`. The server and the browser share it, so change it once.
+- **How a round resolves, and the bot**: `engine.js`.
+- After a change: `npm test`, then `npm run balance` to see what it did to win rates.

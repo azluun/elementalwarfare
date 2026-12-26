@@ -4,7 +4,9 @@
   "private": true,
   "description": "Local online PvP: combine elements into cards, attack and defend.",
   "scripts": {
-    "start": "node --env-file-if-exists=.env server.js"
+    "start": "node --env-file-if-exists=.env server.js",
+    "test": "node --test",
+    "balance": "node tools/balance.js"
   },
   "engines": {
     "node": ">=18"
